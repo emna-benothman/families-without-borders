@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Families Without Borders, 2050</title>
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fade"></div>
+
+<div id="loading">
+  <h1>Families Without Borders, 2050</h1>
+  <p class="lead">A grandmother’s birthday. A family around one table. One empty chair.</p>
+  <p id="load-text">Opening the house…</p>
+  <div class="bar"><i id="load-bar"></i></div>
+  <div id="enter" hidden>
+    <button data-start="tour">Guided Tour</button>
+    <button data-start="free">Free Exploration</button>
+  </div>
+</div>
+
+<header id="top" hidden>
+  <div>
+    <small id="station-count"></small>
+    <h2 id="station-name"></h2>
+    <ol id="dots"></ol>
+  </div>
+  <button id="mode"></button>
+</header>
+
+<section id="story" hidden aria-live="polite">
+  <button id="story-close" aria-label="Hide narration">×</button>
+  <small id="story-tag"></small>
+  <p id="story-text"></p>
+  <div class="row">
+    <button id="story-skip" hidden>Skip ahead</button>
+    <button id="story-replay" hidden>Replay her arrival</button>
+    <button id="story-quiz" hidden>Open the Kahoot quiz</button>
+  </div>
+</section>
+<button id="story-open" hidden>Show story</button>
+
+<nav id="tour" hidden>
+  <button id="back">← Back</button>
+  <button id="next">Next →</button>
+</nav>
+
+<div id="help" hidden>Click to look around · <b>WASD</b> / arrows to walk · click an object to read about it · <b>Esc</b> frees the mouse</div>
+<div id="cross" hidden></div>
+<div id="pad" hidden>
+  <button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button>
+</div>
+
+<aside id="info" hidden>
+  <button id="info-close" aria-label="Close">×</button>
+  <h3 id="info-title"></h3>
+  <p id="info-text"></p>
+</aside>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
