@@ -4,12 +4,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const FILES = ['table', 'chair', 'holographic_projector', 'teapot_and_glasses', 'suitcase', 'grand_mere', 'father', 'mother', 'son', 'daughter'];
+const LITE = new Set(['mother']);                     // characters that also ship a <name>_lite.glb
+const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 820;
 
 export async function loadModels(onProgress) {
   const loader = new GLTFLoader();
   let done = 0;
   const entries = await Promise.all(FILES.map(async (name) => {
-    const { scene } = await loader.loadAsync(new URL(`../models/${name}.glb`, import.meta.url).href);
+    const url = (n) => new URL(`../models/${n}.glb`, import.meta.url).href;
+    // phones and tablets get the lighter build (smaller textures) when one exists
+    const { scene } = LITE.has(name) && MOBILE
+      ? await loader.loadAsync(url(`${name}_lite`)).catch(() => loader.loadAsync(url(name)))
+      : await loader.loadAsync(url(name));
     onProgress(++done / FILES.length, name);
     return [name, scene];
   }));

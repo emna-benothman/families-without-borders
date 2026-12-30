@@ -67,7 +67,7 @@ const frag = /* glsl */`
     float k = noise(vPos * 180.0) * 0.6 + noise(vPos * 45.0) * 0.4;
     vec3 fill = mix(fillDark, fillColor, 0.55 + 0.45 * k);
     vec3 photo = tot > 0.0 ? (cf.rgb * wf + cs.rgb * ws + cbc * wb) / tot : fill;
-    if (mode == 0) photo *= mix(1.0, 0.6 + 0.4 * smoothstep(-0.5, 0.05, n.z), interior);   // creases inside the face: baked occlusion
+    if (mode == 0) photo *= mix(1.0, 0.84 + 0.16 * smoothstep(-0.5, 0.05, n.z), interior);   // creases inside the face: baked occlusion
     // rgb: photo colour, alpha: confidence (0 = fill by inpainting); background stays alpha 0
     gl_FragColor = vec4(photo, 0.004 + 0.996 * clamp(tot, 0.0, 1.0));
     if (dbg == 1) gl_FragColor = vec4(wf, ws, interior, 1.0);

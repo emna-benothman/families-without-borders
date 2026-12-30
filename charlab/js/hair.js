@@ -26,7 +26,9 @@ export function strandTexture(color, seed = 4) {
     d[i + 3] = 255 * Math.min(1, alpha[x] * Math.min(1, tip * (0.6 + 0.4 * r())) * (0.4 + 0.6 * edge) * 1.3);
   }
   g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  const half = document.createElement('canvas'); half.width = W / 2; half.height = H / 2;   // half size: plenty for thin strands, quarter of the bytes
+  const hg = half.getContext('2d'); hg.imageSmoothingQuality = 'high'; hg.drawImage(c, 0, 0, W / 2, H / 2);
+  const t = new THREE.CanvasTexture(half); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   return t;
 }
 
@@ -47,6 +49,19 @@ function merge(list) {
   const P = [], U = [], idx = []; let off = 0;
   for (const r of list) { P.push(...r.P); U.push(...r.U); for (const i of r.idx) idx.push(i + off); off += r.P.length / 3; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+// Weld a geometry's vertices by position, keeping planar-projected UVs (for baking).
+function mergeVertsByPos(geo) {
+  const p = geo.attributes.position, key = new Map(), P = [], remap = [];
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(5)},${p.getY(i).toFixed(5)},${p.getZ(i).toFixed(5)}`; let j = key.get(k); if (j === undefined) { j = P.length / 3; key.set(k, j); P.push(p.getX(i), p.getY(i), p.getZ(i)); } remap.push(j); }
+  const src = geo.index ? geo.index.array : [...Array(p.count).keys()], idx = [];
+  for (let k = 0; k < src.length; k += 3) { const a = remap[src[k]], b = remap[src[k + 1]], c = remap[src[k + 2]]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(idx);
+  // UVs for the bake: an equal-area-ish spherical layout around the geometry centre
+  g.computeBoundingSphere(); const c = g.boundingSphere.center, U = [];
+  for (let i = 0; i < P.length; i += 3) { const d = new THREE.Vector3(P[i] - c.x, P[i + 1] - c.y, P[i + 2] - c.z).normalize(); U.push(0.5 + Math.atan2(d.x, -d.z) / (2 * Math.PI) * 0.98, 0.5 + Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) / Math.PI * 0.98); }
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   return g;
 }
 function headSkin(geo) {
@@ -164,11 +179,15 @@ export function buildHair(ctx, img, recipe, renderer) {
   for (const f of gFaces) { const n = new THREE.Vector3().crossVectors(S[f[2]].clone().sub(S[f[0]]), S[f[3]].clone().sub(S[f[1]])); for (let k = 0; k < 4; k++) vn[f[k]].add(n); }
   let sign = 0; vn.forEach((n, i) => { sign += n.dot(S[i].clone().sub(C)); });
   vn.forEach((n) => n.normalize().multiplyScalar(sign < 0 ? -1 : 1));
-  const SP = [], SU = [], SI = [], SN = [], SC = [];
+  const SP = [], SU = [], SI = [], SN = [], SC = [], vKey = new Map();
+  const sv = (gi, t) => {                             // shared vertices (split only across UV seams)
+    const k = `${gi}|${t.x.toFixed(5)},${t.y.toFixed(5)}`; let i = vKey.get(k);
+    if (i === undefined) { i = SP.length / 3; vKey.set(k, i); const p = S[gi], n = vn[gi]; SP.push(p.x, p.y, p.z); SN.push(n.x, n.y, n.z); SU.push(t.x, t.y); SC.push(1, 1, 1, THREE.MathUtils.smoothstep(G[gi].d, 0, hr.edgeFade ?? 1.2)); }
+    return i;
+  };
   for (const f of gFaces) {
-    const b0 = SP.length / 3;
-    for (let k = 0; k < 4; k++) { const p = S[f[k]], n = vn[f[k]], t = f[4 + k]; SP.push(p.x, p.y, p.z); SN.push(n.x, n.y, n.z); SU.push(t.x, t.y); SC.push(1, 1, 1, THREE.MathUtils.smoothstep(G[f[k]].d, 0, hr.edgeFade ?? 1.2)); }
-    if (sign < 0) SI.push(b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); else SI.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+    const [a, b, c, d] = [0, 1, 2, 3].map((k) => sv(f[k], f[4 + k]));
+    if (sign < 0) SI.push(a, c, b, a, d, c); else SI.push(a, b, c, a, c, d);
   }
   const shellGeo = new THREE.BufferGeometry(); shellGeo.setAttribute('position', new THREE.Float32BufferAttribute(SP, 3)); shellGeo.setAttribute('uv', new THREE.Float32BufferAttribute(SU, 2)); shellGeo.setIndex(SI);
   shellGeo.setAttribute('normal', new THREE.Float32BufferAttribute(SN, 3));
@@ -180,7 +199,7 @@ export function buildHair(ctx, img, recipe, renderer) {
   const baked = bakeSkin(renderer, shellGeo, img, fit, face, 1024, { mode: 'hair', fill: hairColor.map((c) => c * 0.9), sideBox: hr.sideBox, frontBox: hr.frontBox, back: hr.back });
   const shellMat = new THREE.MeshStandardMaterial({ name: 'M_HairBase', map: baked.texture, roughness: 0.88, envMapIntensity: 0.35, vertexColors: true, transparent: true });
   const bunMat = new THREE.MeshStandardMaterial({ name: 'M_HairBun', map: tex, roughness: 0.65, color: '#8f8580' });
-  const cardMat = new THREE.MeshStandardMaterial({ name: 'M_Hair', map: tex, roughness: 0.62, alphaTest: 0.42, side: THREE.DoubleSide, color: '#968b85' });
+  const cardMat = new THREE.MeshStandardMaterial({ name: 'M_Hair', map: tex, roughness: 0.62, alphaTest: 0.42, side: THREE.DoubleSide, color: '#b3a398' });
 
   // ---------- strand cards: from the hairline back over the shell into the bun ----------
   const shellVerts = [...shellPos.values()];
@@ -201,25 +220,49 @@ export function buildHair(ctx, img, recipe, renderer) {
     const u0 = Math.floor(r() * 12) / 12; cards.push(ribbon(pts, widths, C, u0, u0 + 1 / 12));
   }
 
-  // ---------- bun: a core plus looped strands ----------
-  const bunAxis = bun.clone().sub(C).normalize();
-  const core = new THREE.SphereGeometry(bunR * 0.8, 24, 18); core.scale(1.15, 1.0, 0.85);
-  const coreUv = core.attributes.uv; for (let i = 0; i < coreUv.count; i++) coreUv.setXY(i, coreUv.getX(i) * 5, coreUv.getY(i));
-  core.lookAt(bunAxis); core.translate(bun.x, bun.y, bun.z);
-  const loops = [];
-  for (let k = 0; k < hr.bunLoops; k++) {
-    const axis = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), rho = bunR * (0.4 + 0.5 * r());
-    const centre = bun.clone().add(new THREE.Vector3((r() - 0.5) * 1.2, r() - 0.5, (r() - 0.3) * 0.7).multiplyScalar(bunR * 0.75));
-    const a1 = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 1, 0.2)).normalize(), a2 = new THREE.Vector3().crossVectors(axis, a1);
-    const pts = [], widths = [], turns = 1.2 + r() * 0.6, start = r() * 6.28;
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24, ang = start + t * turns * Math.PI * 2, rr = rho * (1 - 0.25 * t);
-      const p = centre.clone().addScaledVector(a1, Math.cos(ang) * rr).addScaledVector(a2, Math.sin(ang) * rr);
-      // keep loops on/above the bun surface
-      const q = p.clone().sub(bun); if (q.length() < bunR * 0.75) p.copy(bun).addScaledVector(q.normalize(), bunR * 0.75 + 0.002);
-      pts.push(p); widths.push((0.008 + 0.007 * r()) * (1 - 0.6 * t));
+  // ---------- bun: carved from a large ellipsoid by the front, profile and back silhouettes ----------
+  const bk = hr.back, inBack = (q) => !bk || isFg(bk.mid - q.x * bk.ppm, bk.floor - q.y * bk.ppm);
+  const bc = toW(...(hr.bunCarve || hr.bunCentre)); bc.x = 0;
+  const sphere = new THREE.SphereGeometry(1, 40, 30); sphere.deleteAttribute('normal');
+  const core = mergeVertsByPos(sphere), cp = core.attributes.position;
+  {
+    const [ea, eb, ec] = hr.bunRadii || [0.055, 0.085, 0.05], q = new THREE.Vector3(), D = [], Rr = [];
+    for (let i = 0; i < cp.count; i++) {
+      const d = new THREE.Vector3().fromBufferAttribute(cp, i).normalize(); let t = 1 / Math.hypot(d.x / ea, d.y / eb, d.z / ec);
+      while (t > 0.008) { q.copy(bc).addScaledVector(d, t); if (inside(q) && inBack(q)) break; t -= 0.0015; }
+      const toward = d.dot(C.clone().sub(bc).normalize());   // the side facing the head tucks into the skull
+      D.push(d); Rr.push(Math.max(t, 0.01) * (toward > 0.3 ? 0.8 : 1));
     }
-    const u0 = Math.floor(r() * 6) / 6; loops.push(ribbon(pts, widths, bun, u0, u0 + 1 / 6));
+    const ni = new Map(), ix = core.index.array; for (let k = 0; k < ix.length; k += 3) for (let a = 0; a < 3; a++) { const u = ix[k + a]; if (!ni.has(u)) ni.set(u, new Set()); ni.get(u).add(ix[k + (a + 1) % 3]); ni.get(u).add(ix[k + (a + 2) % 3]); }
+    let R = Rr.slice();                                  // radius relaxation: spikes from stray curls collapse
+    for (let it = 0; it < 14; it++) R = R.map((r, u) => { let a = 0; for (const w of ni.get(u)) a += R[w]; return Math.min(Rr[u], 0.5 * r + 0.5 * a / ni.get(u).size); });
+    for (let it = 0; it < 6; it++) R = R.map((r, u) => { let a = 0; for (const w of ni.get(u)) a += R[w]; return 0.5 * r + 0.5 * a / ni.get(u).size; });
+    R.forEach((r, u) => cp.setXYZ(u, ...q.copy(bc).addScaledVector(D[u], r).toArray()));
+    core.computeVertexNormals();
+  }
+  const bunBake = bakeSkin(renderer, core, img, fit, face, 1024, { mode: 'hair', fill: hairColor.map((c) => c * 0.9), sideBox: hr.sideBox, frontBox: hr.frontBox, back: hr.back });
+  bunMat.map = bunBake.texture; bunMat.color.set('#ffffff'); bunMat.roughness = 0.88; bunMat.envMapIntensity = 0.35;
+  const loops = [];
+  // ---------- flyaway curls along her outline (front and profile silhouettes), so the volume reads as hair ----------
+  {
+    const down = new THREE.Vector3(0, -1, 0), roots = [];
+    S.forEach((p, i) => { const n = vn[i]; if (G[i].d < 1.5) return; if (n.y < 0.25 && (Math.abs(n.z) < 0.5 || n.z < -0.4)) roots.push([p, n]); });
+    const bp2 = core.attributes.position, bn2 = core.attributes.normal;
+    for (let i = 0; i < bp2.count; i += 3) roots.push([new THREE.Vector3().fromBufferAttribute(bp2, i), new THREE.Vector3().fromBufferAttribute(bn2, i)]);
+    for (let k = 0; k < (hr.curls ?? 70); k++) {
+      const [p0, n] = roots[Math.floor(r() * roots.length)];
+      const dir = n.clone().multiplyScalar(0.55).addScaledVector(down, 0.35 + 0.3 * r()).add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.4)).normalize();
+      const side = new THREE.Vector3().crossVectors(dir, n).normalize(), fwd = new THREE.Vector3().crossVectors(side, dir);
+      const L = 0.018 + r() * 0.03, turns = 0.8 + r() * 1.2, rad = 0.004 + r() * 0.004, w = 0.006 + r() * 0.005, ph = r() * 6.28;
+      const pts = [], widths = [];
+      for (let i = 0; i <= 18; i++) {
+        const u = i / 18, a = ph + u * turns * Math.PI * 2, rr = rad * Math.min(1, u * 3);
+        pts.push(p0.clone().addScaledVector(n, -0.002).addScaledVector(dir, L * u).addScaledVector(side, Math.cos(a) * rr).addScaledVector(fwd, Math.sin(a) * rr));
+        widths.push(w * (1 - 0.65 * u));
+      }
+      pts.reverse(); widths.reverse();                     // ribbon(): v = 1 at the first point, the root end of the texture
+      const u0 = Math.floor(r() * 12) / 12; loops.push(ribbon(pts.reverse(), widths.reverse(), null, u0, u0 + 1 / 12, n));
+    }
   }
 
   // ---------- loose tendrils: temples and nape ----------

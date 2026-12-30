@@ -10,7 +10,7 @@ export function buildEyes(ctx, img, face) {
   const canvas = document.createElement('canvas'); canvas.width = (x1 - x0) * k; canvas.height = (y1 - y0) * k;
   paintEyes(canvas.getContext('2d'), img, face, k);
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.userData.mimeType = 'image/jpeg';
-  const mat = new THREE.MeshPhysicalMaterial({ name: 'M_Eyes', map, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.5 });
+  const mat = new THREE.MeshPhysicalMaterial({ name: 'M_Eyes', map, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.3 });
 
   const head = boneIndex('head'), parts = [];
   for (const side of ['l', 'r']) {
@@ -51,7 +51,7 @@ function paintEyes(g, img, face, k) {
     const d = sg.getImageData(Math.round(px - R), Math.round(py), Math.round(2 * R), Math.round(R)).data; let r = 0, gg = 0, b = 0, n = 0;
     for (let i = 0; i < d.length; i += 4) { const y = Math.floor(i / 4 / Math.round(2 * R)), x = (i / 4) % Math.round(2 * R) - R, rr = Math.hypot(x, y);
       if (rr > 2.8 && rr < R - 0.8) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; } }
-    const ic = [r / n, gg / n, b / n].map((c) => Math.min(255, c * 0.85));
+    const ic = [r / n, gg / n, b / n].map((c, i) => Math.min(255, c * [1.05, 0.88, 0.7][i]));
     const cx = (px - x0) * k, cy = (py - y0) * k, rad = R * k;
     // corners of the eye a little pinker, sclera slightly shaded toward the corners
     const sc = g.createRadialGradient(cx, cy, rad * 0.8, cx, cy, rad * 3.2);

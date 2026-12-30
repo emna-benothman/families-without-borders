@@ -39,7 +39,7 @@ export const mother = {
   },
   hair: {
     color: [0.16, 0.115, 0.09], seed: 7,
-    bunCentre: [1084, 788], bunRadius: 0.05,           // profile pixels: the low, loose bun level with the ears
+    bunCentre: [1084, 788], bunRadius: 0.05, bunCarve: [1090, 815], bunRadii: [0.062, 0.075, 0.062],           // profile pixels: the low, loose bun level with the ears
     thickTop: 0.031, thickSide: 0.021, napeAbove: -0.012, minFrontY: -1,
     cards: 0, bunLoops: 22, maxThick: 0.075, hullScale: 0.95, thickMin: 0.004, shellSmooth: 6, edgeTaper: 2.5, edgeFade: 0.7, maskOpen: 5, sideHairLum: 0.33,
     back: { ppm: 582 / 1.415, mid: 1262, floor: 637, box: [1215, 40, 1310, 125] },   // full back view: the back of her head

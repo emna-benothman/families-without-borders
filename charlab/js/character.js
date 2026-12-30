@@ -20,6 +20,7 @@ export async function buildCharacter(recipe, sheet, renderer, log = console.log)
   const outfit = buildOutfit(ctx, sheet);
   const visible = facesOf(ctx.base, 'body').filter((f) => [0, 1, 2, 3].some((k) => outfit.keep(ctx.base.fv[f * 4 + k])));
   const body = skinnedPart(ctx, visible, skinMat, 'Body');
+  softenFaceNormals(body.geometry, ctx, fit, recipe.face, recipe.face.softNormals ?? 0.75);
   const skin = bakeSkin(renderer, body.geometry, sheet, fit, recipe.face);
   skinMat.map = skin.texture; ctx.skinTone = skin.fillColor;
   if (new URLSearchParams(location.search).get('debug') === 'geo') { skinMat.map = null; skinMat.color.set('#d8b49c'); }
@@ -41,4 +42,32 @@ export async function buildCharacter(recipe, sheet, renderer, log = console.log)
     ],
   };
   return { group, ctx, info };
+}
+
+// The portrait already carries its own shading, so real-time light on the deep eye sockets and lip line
+// would shade them twice. Inside the face, lighting normals are blended toward heavily smoothed ones.
+function softenFaceNormals(geo, ctx, fit, face, amount) {
+  const { base, pos } = ctx, src = geo.userData.src, na = geo.attributes.normal;
+  const nb = new Map(), N = new Map();
+  for (const f of facesOf(base, 'body')) for (let k = 0; k < 4; k++) {
+    const a = base.fv[f * 4 + k], b = base.fv[f * 4 + (k + 1) % 4];
+    if (!nb.has(a)) nb.set(a, []); nb.get(a).push(b);
+  }
+  for (let i = 0; i < src.length; i++) N.set(src[i], new THREE.Vector3().fromBufferAttribute(na, i));
+  const inFace = [...N.keys()].filter((v) => fit.headW[v] > 0.5 && pos[v * 3 + 2] > fit.faceZ);
+  let S = new Map(N);
+  for (let it = 0; it < 24; it++) {
+    const next = new Map(S);
+    for (const v of inFace) { const q = S.get(v).clone(); for (const u of nb.get(v) || []) if (S.has(u)) q.add(S.get(u)); next.set(v, q.normalize()); }
+    S = next;
+  }
+  const [cx, cy, rx, ry] = face.faceEllipse;
+  for (let i = 0; i < src.length; i++) {
+    const v = src[i]; if (!S.has(v) || S.get(v) === N.get(v)) continue;
+    const [fx, fy] = fit.toFront(pos[v * 3], pos[v * 3 + 1]), e = Math.hypot((fx - cx) / rx, (fy - cy) / ry);
+    const w = amount * (1 - THREE.MathUtils.smoothstep(e, 0.85, 1.15));
+    const n = new THREE.Vector3().fromBufferAttribute(na, i).lerp(S.get(v), w).normalize();
+    na.setXYZ(i, n.x, n.y, n.z);
+  }
+  na.needsUpdate = true;
 }
