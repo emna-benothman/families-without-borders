@@ -105,3 +105,11 @@ body.cinema::before, body.cinema::after { height: 7vh; }
 
 #top .tools { display: flex; gap: .5rem; align-items: center; }
 #top .tools #sound, #top .tools #full { width: 2.6rem; height: 2.6rem; padding: 0; line-height: 1; }
+
+/* answer tiles keep their own colour on hover, and questions read comfortably */
+#quiz .q-tile.c0:hover, #quiz .q-tile.c0:focus-visible, #quiz .q-tile.c0:disabled { background: #e0425a; }
+#quiz .q-tile.c1:hover, #quiz .q-tile.c1:focus-visible, #quiz .q-tile.c1:disabled { background: #2f6fdb; }
+#quiz .q-tile.c2:hover, #quiz .q-tile.c2:focus-visible, #quiz .q-tile.c2:disabled { background: #d99a12; }
+#quiz .q-tile.c3:hover, #quiz .q-tile.c3:focus-visible, #quiz .q-tile.c3:disabled { background: #23925a; }
+#quiz .q-body h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.4; }
+#quiz { outline: none; }

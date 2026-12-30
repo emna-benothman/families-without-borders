@@ -2,21 +2,21 @@
 import { sfx } from './sfx.js';
 
 const STEPS = [
-  { tag: 'Dilemma · 2026', q: 'Grandma’s birthday in Tunisia. Your exam in Montreal. You…', options: [
-    ['Fly home', 'Too expensive, and you repeat the course.'],
-    ['Video call', '8 pm in Tunis is 2 pm in Montreal. You’re in your exam.'],
-    ['Send a surprise', '“When will I see you?” You don’t know.']] },
-  { tag: 'Dilemma · 2050', q: 'Same birthday, same exam. Now you…', options: [
-    ['Leave a 3D message', 'It appears as she cuts the cake. She smiles, and saves it.'],
-    ['Join for 10 minutes', 'You sing with everyone, then run to your exam.'],
-    ['Move the dinner', 'Everyone waits for you. You sit together all evening.']] },
-  { tag: 'Question 1 of 4', q: 'What scans her movements?', answer: 0, why: 'One device on the table.', options: [['The table device'], ['Cameras in corners'], ['Her phone'], ['A drone']] },
-  { tag: 'Question 2 of 4', q: 'Dinner is at 8 pm in Tunis. In Montreal it is…', answer: 1, why: 'Six hours earlier in winter.', options: [['8 pm'], ['2 pm'], ['5 pm'], ['Midnight']] },
-  { tag: 'Question 3 of 4', q: 'What can a hologram not do?', answer: 2, why: 'Touch stays out of reach.', options: [['Talk'], ['Laugh'], ['Hug Grandma'], ['Take a seat']] },
-  { tag: 'Question 4 of 4', q: 'Which one protects the family?', answer: 3, why: 'Consent comes first.', options: [['Always-on microphones'], ['Sharing with advertisers'], ['No off switch'], ['No recording without consent']] },
+  { tag: 'Dilemma 1 · Today, in 2026', q: 'You are a student in Montreal. Your grandmother in Tunisia is celebrating her birthday tonight, but you have an important exam. What do you do?', options: [
+    ['Fly home and miss the exam', 'The ticket is too expensive, and missing the exam means repeating the whole course.'],
+    ['Join by video call', 'Dinner is at 8 pm in Tunis, which is 2 pm in Montreal. You are in your exam, so you miss it.'],
+    ['Send a gift and visit later', 'The gift arrives, but she asks, “When will I see you?” You don’t know.']] },
+  { tag: 'Dilemma 2 · Imagine it is 2050', q: 'Same birthday, same exam. But now your family has a virtual home with holograms. What do you do?', options: [
+    ['Leave a 3D message for the cake', 'Your hologram message appears as she cuts the cake. She smiles and saves it.'],
+    ['Join as a hologram for 10 minutes', 'You sing with everyone at the table, then leave for your exam.'],
+    ['Ask to move dinner after your exam', 'The family waits for you, and you spend the whole evening together.']] },
+  { tag: 'Question 1 of 4', q: 'In our 2050 idea, what scans a person so they can appear as a hologram?', answer: 0, why: 'One small device on the table does it.', options: [['The device on the table'], ['Cameras in every corner'], ['Only their phone'], ['A flying drone']] },
+  { tag: 'Question 2 of 4', q: 'It is winter. Dinner starts at 8 pm in Tunis. What time is it in Montreal?', answer: 1, why: 'Montreal is six hours behind Tunis in winter.', options: [['8 pm'], ['2 pm'], ['5 pm'], ['Midnight']] },
+  { tag: 'Question 3 of 4', q: 'Which of these can a hologram NOT do?', answer: 2, why: 'A hologram cannot touch anyone.', options: [['Talk with the family'], ['Laugh at a joke'], ['Hug Grandma'], ['Sit at the table']] },
+  { tag: 'Question 4 of 4', q: 'Which rule helps protect the family’s privacy?', answer: 3, why: 'Nothing is recorded unless the family agrees.', options: [['Microphones are always on'], ['Videos are shared with advertisers'], ['The system cannot be switched off'], ['No recording without permission']] },
 ];
 const QUESTIONS = STEPS.filter((s) => s.answer !== undefined).length;
-const SHAPES = ['▲', '◆', '●', '■'], SECONDS = 10;
+const SHAPES = ['▲', '◆', '●', '■'], SECONDS = 25;
 
 const el = (tag, className, ...children) => { const e = document.createElement(tag); e.className = className; e.append(...children); return e; };
 const button = (className, onclick, ...children) => Object.assign(el('button', className, ...children), { type: 'button', onclick });
@@ -52,7 +52,7 @@ function ask() {
   let left = SECONDS;
   timer = setInterval(() => {
     left--; clock.firstChild.textContent = left; clock.style.setProperty('--left', left / SECONDS);
-    if (left > 0) { if (left <= 3) sfx.tick(); return; }
+    if (left > 0) { if (left <= 5) sfx.tick(); return; }
     clearInterval(timer);
     if (s.answer !== undefined) reveal(-1);                 // dilemmas wait: there is no wrong choice
     else clock.firstChild.textContent = '✋';
