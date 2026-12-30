@@ -10,10 +10,14 @@ const STEPS = [
     ['Leave a 3D message for the cake', 'Your hologram message appears as she cuts the cake. She smiles and saves it.'],
     ['Join for the cake after your exam', 'It is late in Tunis, but they waited with the cake. You appear in your chair and sing.'],
     ['Ask to start dinner an hour earlier', 'Dinner moves to 7 pm, which is 1 pm for you. You sit with everyone, then go to your exam.']] },
-  { tag: 'Question 1 of 4', q: 'In our 2050 idea, what sees a person to make their hologram?', answer: 0, why: 'One small device on the table does it.', options: [['The device on the table'], ['Cameras in every corner'], ['Only their phone'], ['A flying drone']] },
-  { tag: 'Question 2 of 4', q: 'It is winter. Dinner starts at 8 pm in Tunis. What time is it in Montreal?', answer: 1, why: 'Montreal is six hours behind Tunis in winter.', options: [['8 pm'], ['2 pm'], ['5 pm'], ['Midnight']] },
-  { tag: 'Question 3 of 4', q: 'What can a hologram NOT do?', answer: 2, why: 'A hologram cannot touch anyone.', options: [['Talk with the family'], ['Laugh at a joke'], ['Hug Grandma'], ['Sit at the table']] },
-  { tag: 'Question 4 of 4', q: 'Which rule keeps the family safe?', answer: 3, why: 'Nothing is recorded unless the family says yes.', options: [['Microphones are always on'], ['Videos are sent to companies'], ['The system cannot be switched off'], ['No recording without a yes']] },
+  { tag: 'Question 1 of 4', q: 'She now joins every dinner as a hologram, so she stops planning trips home. What went wrong?', answer: 2, why: 'It should support real visits, not replace them.',
+    options: [['The hologram is not clear enough'], ['She joins too late at night'], ['The tool took the place of real visits'], ['The family talks too much']] },
+  { tag: 'Question 2 of 4', q: 'A cousin wants to record the birthday and post it online. When is that okay?', answer: 0, why: 'A family moment belongs to everyone in it.',
+    options: [['Only if everyone there says yes'], ['If Grandma says yes, as it is her house'], ['Always, it is a happy moment'], ['If only the hologram is in the video']] },
+  { tag: 'Question 3 of 4', q: 'It is summer. Montreal moves its clocks one hour ahead, but Tunis does not. Dinner at 8 pm in Tunis is at what time in Montreal?', answer: 3, why: 'In summer the gap is five hours, not six.',
+    options: [['1 pm'], ['2 pm'], ['4 pm'], ['3 pm']] },
+  { tag: 'Question 4 of 4', q: 'Why should there also be a cheap phone version?', answer: 1, why: 'Otherwise only some families could stay close this way.',
+    options: [['So the hologram looks sharper'], ['So it is not only for families with money'], ['So people can record without asking'], ['So nobody needs the internet']] },
 ];
 const QUESTIONS = STEPS.filter((s) => s.answer !== undefined).length;
 const SHAPES = ['▲', '◆', '●', '■'], SECONDS = 25;
