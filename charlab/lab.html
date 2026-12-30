@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character lab</title>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<style>
+  body { margin: 0; background: #2b2b2e; color: #ddd; font: 13px system-ui, sans-serif; }
+  #out { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+  figure { margin: 0; background: #a9a9aa; position: relative; }
+  figcaption { position: absolute; left: 4px; top: 2px; color: #222; font-weight: 600; font-size: 11px; }
+  #status { position: fixed; right: 8px; bottom: 6px; opacity: .7; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<div id="status">building…</div>
+<script type="module" src="./js/lab.js"></script>
+</body>
+</html>
