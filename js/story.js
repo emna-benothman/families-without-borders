@@ -1,20 +1,17 @@
 // Narration cards, the arrival scene at station 2, and the quiz link.
 import * as THREE from 'three';
-import { ARRIVAL, CHAPTERS, KAHOOT_LINK, PANELS } from './content.js';
+import { ARRIVAL, CHAPTERS, PANELS } from './content.js';
+import { openQuiz } from './quiz.js';
+import { sfx } from './sfx.js';
+export { openQuiz };
 
 const $ = (s) => document.querySelector(s);
-const linkReady = /^https?:\/\//.test(KAHOOT_LINK);
-
-export function openQuiz() {
-  if (linkReady) window.open(KAHOOT_LINK, '_blank', 'noopener');
-  else alert('The quiz link has not been added yet: [KAHOOT_LINK]');
-}
-
 export function createStory({ reveal, beam, glow, renderer }) {
   let station = -1, elapsed = 0, step = -1, playing = false, arrived = false, dismissed = false;
 
   function card(tag, text) {
     $('#story-tag').textContent = tag;
+    $('#story-tag').hidden = !tag;
     $('#story-text').textContent = text;
     $('#story').hidden = dismissed;
     $('#story').classList.remove('in'); void $('#story').offsetWidth; $('#story').classList.add('in');
@@ -43,8 +40,8 @@ export function createStory({ reveal, beam, glow, renderer }) {
       if (playing) { playing = false; arrived = true; show(1); }
       station = -1;
     },
-    shot({ title, text }) {
-      station = -1; arrived = false; playing = false; show(0);
+    shot({ title, text, girl }) {
+      station = -1; arrived = false; playing = false; show(girl ? 1 : 0);
       $('#story-replay').hidden = $('#story-skip').hidden = $('#story-quiz').hidden = true;
       card(title, text);
     },
@@ -52,9 +49,14 @@ export function createStory({ reveal, beam, glow, renderer }) {
     read(title) {
       station = -1;
       $('#story-replay').hidden = $('#story-skip').hidden = true;
-      $('#story-quiz').hidden = title !== 'Take the quiz' && title !== 'QR code';
+      $('#story-quiz').hidden = title !== 'Take the quiz';
       if (innerWidth < 700) card(title, PANELS[title]);
       else if (!$('#story-quiz').hidden) card('Your turn', 'Ready when you are.');
+    },
+    // Back at the table with her already in her seat, and no card in the way.
+    table() {
+      station = 1; arrived = true; playing = false; show(1);
+      $('#story').hidden = $('#story-open').hidden = true;
     },
     enter(i) {
       if (i === station) return;
@@ -75,7 +77,7 @@ export function createStory({ reveal, beam, glow, renderer }) {
       elapsed += dt;
       let next = step;
       while (next + 1 < ARRIVAL.length && ARRIVAL[next + 1][0] <= elapsed) next++;
-      if (next !== step) { step = next; card(ARRIVAL[step][1], ARRIVAL[step][2]); $('#story-skip').hidden = ARRIVAL[step][3] === 'here'; }
+      if (next !== step) { step = next; if (ARRIVAL[step][3] === 'arrive') sfx.hologram(); card(ARRIVAL[step][1], ARRIVAL[step][2]); $('#story-skip').hidden = ARRIVAL[step][3] === 'here'; }
       const arriveAt = ARRIVAL.find((a) => a[3] === 'arrive')[0];
       show((elapsed - arriveAt) / 4.5);
       if (step === ARRIVAL.length - 1) { playing = false; arrived = true; show(1); }

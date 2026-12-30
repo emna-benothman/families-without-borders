@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const PEOPLE = ['grand_mere', 'father', 'mother', 'son', 'daughter'];
+const soften = (geometry) => toCreasedNormals(geometry, Math.PI / 3);   // round surfaces shade smoothly, real edges stay
 
 const FILES = ['table', 'chair', 'holographic_projector', 'teapot_and_glasses', 'suitcase', 'grand_mere', 'father', 'mother', 'son', 'daughter'];
 
@@ -10,6 +14,7 @@ export async function loadModels(onProgress) {
   let done = 0;
   const entries = await Promise.all(FILES.map(async (name) => {
     const { scene } = await loader.loadAsync(new URL(`../models/${name}.glb`, import.meta.url).href);
+    if (PEOPLE.includes(name)) scene.traverse((o) => { if (o.isMesh) o.geometry = soften(o.geometry); });
     onProgress(++done / FILES.length, name);
     return [name, scene];
   }));
@@ -70,8 +75,7 @@ function seatUnrigged(object) {
         THREE.MathUtils.lerp(v.y, hipY + front * (below ? Math.max(0, 1 - below / soft) : 1) - below, bend),
         THREE.MathUtils.lerp(v.z, along + (below ? v.z * Math.min(1, below / soft) : 0), bend));
     }
-    geo.computeVertexNormals();
-    mesh.geometry = geo;
+    mesh.geometry = soften(geo);
     mesh.position.set(0, 0, 0); mesh.quaternion.identity(); mesh.scale.set(1, 1, 1);
     object.add(mesh);
   }

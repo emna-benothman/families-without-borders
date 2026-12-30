@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex as tex, createMaterials, rand } from './materials.js';
 import { createDecor } from './decor.js';
-import { KAHOOT_LINK, PANELS } from './content.js';
+import { PANELS } from './content.js';
 
 export const ROOM = 8, HEIGHT = 3.6, DOOR_W = 2.2;
 const T = 0.26;                                   // wall thickness
@@ -147,8 +147,8 @@ export function buildHouse(scene) {
   function rug(x, z, w, d, rotY = 0) {
     const t = tex(256, 384, (g) => {
       g.fillStyle = '#8c2f24'; g.fillRect(0, 0, 256, 384);
-      [['#e3b23c', 14], ['#f1e6cf', 26], ['#1d4f80', 36]].forEach(([c, m]) => { g.strokeStyle = c; g.lineWidth = 8; g.strokeRect(m, m, 256 - 2 * m, 384 - 2 * m); });
-      for (let i = 0; i < 3; i++) for (const [s, c] of [[52, '#f1e6cf'], [36, '#1d4f80'], [18, '#e3b23c']]) {
+      [['#e3b23c', 14], ['#f1e6cf', 26], ['#8c3b2a', 36]].forEach(([c, m]) => { g.strokeStyle = c; g.lineWidth = 8; g.strokeRect(m, m, 256 - 2 * m, 384 - 2 * m); });
+      for (let i = 0; i < 3; i++) for (const [s, c] of [[52, '#f1e6cf'], [36, '#8c3b2a'], [18, '#e3b23c']]) {
         const y = 100 + i * 92; g.fillStyle = c; g.beginPath(); g.moveTo(128, y - s); g.lineTo(128 + s, y); g.lineTo(128, y + s); g.lineTo(128 - s, y); g.fill();
       }
     });
@@ -182,14 +182,14 @@ export function buildHouse(scene) {
     });
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
   }
-  const sign = (i, x, z, rotY) => add(textPlane(2.4, 0.55, [`0${i + 1}`, STATIONS[i].name], { bg: '#1d4f80', fg: '#fbf6ec', edge: '#e3b23c' }), 0, 0, 0, onWall(x, 3.05, z, rotY));
+  const sign = (i, x, z, rotY) => add(textPlane(2.4, 0.55, [`0${i + 1}`, STATIONS[i].name], { bg: '#8c3b2a', fg: '#fbf6ec', edge: '#e3b23c' }), 0, 0, 0, onWall(x, 3.05, z, rotY));
   function panel(title, x, z, rotY, w = 1.3, h = 0.95) {
-    if (title !== 'QR code') { w = Math.max(w, 1.75); h = Math.max(h, 1.3); } else { w = h = 1.1; }
+    w = Math.max(w, 1.75); h = Math.max(h, 1.3);
     const g = onWall(x, 1.76, z, rotY);
     box(w + 0.1, h + 0.1, 0.04, wood, 0, 0, 0, g);
     const p = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: panelArt(title, w, h), toneMapped: false })), 0, 0, 0.025, g);
     p.userData.info = { title, text: PANELS[title] };
-    if (title === 'Take the quiz' || title === 'QR code') p.userData.action = 'quiz';
+    if (title === 'Take the quiz') p.userData.action = 'quiz';
     clickables.push(p);
     const normal = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
     const station = STATIONS.findIndex((s) => Math.abs(x - s.c[0]) < ROOM / 2 && Math.abs(z - s.c[1]) < ROOM / 2);
@@ -200,9 +200,8 @@ export function buildHouse(scene) {
     const px = 440;
     const t = tex(Math.round(w * px), Math.round(h * px), (g, W, H) => {
       g.fillStyle = '#f8f3e6'; g.fillRect(0, 0, W, H);
-      g.strokeStyle = '#1d5c99'; g.lineWidth = 14; g.strokeRect(7, 7, W - 14, H - 14);
+      g.strokeStyle = '#a94f2d'; g.lineWidth = 14; g.strokeRect(7, 7, W - 14, H - 14);
       g.textAlign = 'center'; g.textBaseline = 'top';
-      if (title === 'QR code') { drawQR(g, W, H, () => { t.needsUpdate = true; }); return; }
       let top = 34, body = PANELS[title];
       if (title === '1.815 million abroad') {
         g.fillStyle = '#a4431f'; g.font = `bold ${W * 0.135}px Georgia, serif`; g.fillText('1.815 million', W / 2, top);
@@ -212,7 +211,7 @@ export function buildHouse(scene) {
         top += 84;
       }
       g.fillStyle = '#25303f';
-      for (let size = 44; size > 20; size -= 2) {
+      for (let size = 46; size > 20; size -= 2) {
         g.font = `${size}px Georgia, serif`;
         const lines = [''];
         for (const word of body.split(' ')) {
@@ -220,29 +219,15 @@ export function buildHouse(scene) {
           if (g.measureText(tryLine).width > W - 80) lines.push(word); else lines[lines.length - 1] = tryLine;
         }
         if (top + lines.length * size * 1.32 <= H - 24) {
-          lines.forEach((l, i) => g.fillText(l, W / 2, top + i * size * 1.32));
+          const y = top + Math.max(0, (H - 24 - top - lines.length * size * 1.32) / 2);
+          lines.forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.32));
           break;
         }
       }
     });
     return t;
   }
-  // QR code for the quiz; a labelled empty frame until a real link is set.
-  function drawQR(g, W, H, done) {
-    g.fillStyle = '#25303f';
-    if (!/^https?:\/\//.test(KAHOOT_LINK)) {
-      g.setLineDash([18, 14]); g.strokeRect(70, 70, W - 140, H - 140); g.setLineDash([]);
-      g.font = '40px Georgia, serif';
-      ['QR code', 'appears when', '[KAHOOT_LINK]', 'is added'].forEach((l, i) => g.fillText(l, W / 2, H * 0.28 + i * 58));
-      return;
-    }
-    import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm').then(({ default: qrcode }) => {
-      const qr = qrcode(0, 'M'); qr.addData(KAHOOT_LINK); qr.make();
-      const n = qr.getModuleCount(), cell = Math.floor((W - 80) / n), off = (W - cell * n) / 2;
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect(off + c * cell, off + r * cell, cell, cell);
-      done();
-    });
-  }
+
 
   // Where each GLB goes (models.js loads them). w and d size the floor shadow and collider.
   const slots = [];
@@ -302,7 +287,6 @@ export function buildHouse(scene) {
   // 01 — entrance
   sign(0, -0.3, -4 + inset, 0);
   panel('Living far from home', -1.85, -4 + inset, 0);
-  panel('1.815 million abroad', 0.45, -4 + inset, 0, 1.9, 1.15);
   panel('A personal testimony', 4 - inset, -2.55, -H);
   slot('suitcase', 'The suitcase', 'Packed for a new life abroad. Behind every departure, a family stays home.', 1.7, 0, -2.6, { w: 0.34, d: 0.25, rot: 0.5 });
   rug(-0.6, 0, 2.2, 3.4, H);
@@ -336,8 +320,8 @@ export function buildHouse(scene) {
   add(new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.025, 8, 48), blue), 16.6, 0.85, -0.8).rotation.x = H;
   collide(16.6, -0.8, 1.6, 1.6);
   slot('holographic_projector', 'Projector, enlarged 3×', 'A closer look at the fictional projector: cameras, microphones, speakers and light.', 16.6, 0.85, -0.8, { scale: 3 });
-  ['Cameras', 'Microphones'].forEach((n, i) => panel(n, 15 + i * 2.4, -4 + inset, 0));
-  ['Speakers', 'Projection system'].forEach((n, i) => panel(n, 20 - inset, -1.4 + i * 2.6, -H));
+  panel('How it works', 16.4, -4 + inset, 0);
+
 
   // 04 — couscous
   sign(3, 20 - inset, 8, -H);
@@ -354,14 +338,13 @@ export function buildHouse(scene) {
 
   // 05 — benefits, risks and limitations
   sign(4, 8, 4 + inset, 0);
-  ['Privacy', 'Identity verification', 'Cost'].forEach((n, i) => panel(n, 5.8 + i * 2.2, 12 - inset, Math.PI, 1.5, 1.1));
-  ['Internet dependency', 'No touch, no taste', 'Technical limits'].forEach((n, i) => panel(n, 5.8 + i * 2.2, 4 + inset, 0, 1.5, 1.1));
+  ['Risks', 'Our answers'].forEach((n, i) => panel(n, 6.6 + i * 2.8, 12 - inset, Math.PI, 1.5, 1.1));
+  panel('Benefits', 8, 4 + inset, 0, 1.6, 1.1);
   rug(8, 8, 2.2, 4.4, H);
 
   // 06 — quiz
   sign(5, 0, 4 + inset, 0);
   panel('Take the quiz', -4 + inset, 7.2, H, 1.7, 1.2);
-  panel('QR code', -4 + inset, 9.4, H, 0.8, 0.8);
   rug(-0.8, 8.6, 2.4, 3.2, H);
   plate(-1.4, 2.4, 12 - inset, Math.PI); plate(0, 2.55, 12 - inset, Math.PI, 0.3); plate(1.4, 2.4, 12 - inset, Math.PI);
   jar(-3.3, 11.3); jar(3.3, 11.3);

@@ -8,13 +8,11 @@ const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const SHOTS = [
   { eye: v(8.05, 1.42, 0.12), to: v(7.8, 1.36, 0.02), look: v(7.1, 1.1, -0.35),
-    title: 'Prologue · Meet Grandma', text: 'This is Grandma. Tonight is her birthday. She has set the table, lit the candles and kept one chair exactly where it always was.' },
+    title: 'Meet Grandma', text: 'Tonight is her birthday in Tunisia. She has set the table and lit the candles for the whole family.' },
   { eye: v(8.3, 1.85, 1.5), to: v(8.15, 1.65, 1.05), look: v(7.75, 0.85, -0.75),
-    title: 'The chair', text: 'She still pours one glass of tea too many. Some habits do not know that someone has left.' },
+    title: 'One empty chair', text: 'She still pours one glass too many, for the granddaughter who moved to France.' },
   { eye: v(8.3, 1.65, -26.9), to: v(8.2, 1.55, -27.7), look: v(8, 1.05, -31.2), memory: true,
-    title: 'A memory · The airport', text: 'The morning she left: one suitcase, a boarding call, and a family trying to be cheerful. Her father checked her ticket twice. Her little brother waved long before it was time.' },
-  { eye: v(8.55, 1.55, -29.2), to: v(8.5, 1.5, -29.65), look: v(8.4, 1.25, -31), memory: true,
-    title: 'The goodbye', text: 'Grandma held her a little longer and asked her to call when she landed. She did. She still calls. But every call ends, and the chair stays empty.' },
+    title: 'A memory · The airport', text: 'The day she left: one suitcase, a boarding call, and a family trying to smile.' },
 ];
 
 // Call before the family is seated: it copies the standing models.
@@ -24,9 +22,9 @@ export function buildAirport(scene, models) {
   const box = (w, h, d, mat, x, y, z) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
   const picture = (w, h, px, py, draw, x, y, z) => add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: canvasTex(px, py, draw), toneMapped: false }), x, y, z);
 
-  add(new THREE.PlaneGeometry(12, 10), std('#c9ccd1', { roughness: 0.25, metalness: 0.2 }), 0, 0, 0).rotation.x = -Math.PI / 2;
-  box(12, 4.2, 0.2, std('#d9dde2'), 0, 2.1, -4.1);
-  for (const s of [-1, 1]) box(0.2, 4.2, 10, std('#cfd3d9'), s * 6, 2.1, 0);
+  add(new THREE.PlaneGeometry(12, 10), std('#6f7580', { roughness: 0.22, metalness: 0.35 }), 0, 0, 0).rotation.x = -Math.PI / 2;
+  box(12, 4.2, 0.2, std('#3c4658'), 0, 2.1, -4.1);
+  for (const s of [-1, 1]) box(0.2, 4.2, 10, std('#465166'), s * 6, 2.1, 0);
   // the departure window: evening sky, runway and a waiting plane
   picture(9, 2.5, 1024, 300, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#5d7fb8'); sky.addColorStop(0.7, '#f4b27a'); sky.addColorStop(1, '#f8d9a8');
@@ -52,7 +50,16 @@ export function buildAirport(scene, models) {
   }
   for (const x of [1.9, 2.6, 3.3]) { add(new THREE.CylinderGeometry(0.035, 0.035, 0.95), steel, x, 0.48, -0.9); add(new THREE.CylinderGeometry(0.16, 0.16, 0.03), steel, x, 0.015, -0.9); }
   box(1.4, 0.05, 0.02, std('#8c2f24'), 2.6, 0.9, -0.9);
-  const light = new THREE.PointLight('#ffd2a0', 8, 9, 1.6); light.position.set(A.x, 3, A.z - 1.5); scene.add(light);
+  // warm key, cool fill and a sunset rim from the window, so faces and folds have shape
+  for (const [color, power, x, y, z] of [['#ffdcb4', 14, -2.2, 2.7, 1.2], ['#9fc0ff', 7, 2.8, 1.9, 0.8], ['#ff9a5c', 16, 0.2, 2.4, -3]]) {
+    const light = new THREE.PointLight(color, power, 10, 1.7); light.position.set(A.x + x, y, A.z + z); scene.add(light);
+  }
+  // columns, ceiling light strips and their glow on the polished floor
+  const strip = new THREE.MeshBasicMaterial({ color: '#ffe9c8', toneMapped: false });
+  for (const x of [-4.9, 4.9]) { add(new THREE.CylinderGeometry(0.17, 0.17, 4.2, 32), std('#cdd3de', { metalness: 0.6, roughness: 0.3 }), x, 2.1, -2.2); }
+  for (const x of [-3, 0, 3]) box(1.5, 0.04, 0.12, strip, x, 3.95, -2);
+  const soft = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  const shade = new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthWrite: false });
 
   // the family, standing
   function person(name, x, z, rot, wave) {
@@ -74,6 +81,7 @@ export function buildAirport(scene, models) {
     const g = new THREE.Group(); g.add(body); g.position.set(A.x + x, 0, A.z + z); g.rotation.y = rot;
     g.traverse((o) => { o.frustumCulled = false; });
     scene.add(g);
+    add(new THREE.PlaneGeometry(0.85, 0.85), shade, x, 0.004, z).rotation.x = -Math.PI / 2;
   }
   person('daughter', 0.95, -1, -1.0, 'R');
   person('grand_mere', 0.15, -1.05, 1.35);

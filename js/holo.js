@@ -38,7 +38,7 @@ export function makeHologram(object, startHidden = false) {
   object.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const mesh of meshes) {
     const old = mesh.material;
-    const common = { map: old.map, alphaTest: old.alphaTest, side: old.side, transparent: true };
+    const common = { map: old.map, color: old.color, alphaTest: old.alphaTest, side: old.side, transparent: true };
     // depth first, so she reads as one see-through body instead of overlapping parts
     const depth = mesh.clone(false);
     depth.material = patch(new THREE.MeshBasicMaterial({ ...common, colorWrite: false }), reveal, false);

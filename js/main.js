@@ -5,6 +5,7 @@ import { createNav } from './nav.js';
 import { loadModels, placeModels } from './models.js';
 import { makeBeam, makeCake, makeHologram, tickHolograms } from './holo.js';
 import { createStory } from './story.js';
+import { sfx } from './sfx.js';
 import { SHOTS, buildAirport, festoons } from './prologue.js';
 import { buildAbroad } from './abroad.js';
 
@@ -20,7 +21,7 @@ try {
   renderer.toneMappingExposure = 0.88;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#14233a');
+  scene.background = new THREE.Color('#2a161e');
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 60);
 
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -32,9 +33,9 @@ try {
   buildAirport(scene, models);
   festoons(scene);
   house.shots = SHOTS;
-  const abroad = buildAbroad(scene, models);
-  house.interlude = abroad.shots;
   const exhibits = placeModels(scene, models, house.slots, house.clickables);
+  const abroad = await buildAbroad(scene, exhibits.placed, models, renderer);
+  house.interlude = abroad.shots;
   const nav = createNav(camera, canvas, scene, house);
 
   // holograms, beams and the birthday cake
@@ -48,8 +49,36 @@ try {
   const cake = makeCake(scene, 7.62, 0.75, 0.14);
   cake.object.traverse((o) => { o.userData.info = { title: 'Birthday cake', text: 'Grandma’s birthday: the evening this whole story is about.' }; });
   const story = createStory({ reveal, beam, glow, renderer });
-  nav.events.arrive = (s) => (s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
+  nav.events.arrive = (s) => (s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
   nav.events.leave = story.leave;
+
+  // full screen and sound
+  const full = document.querySelector('#full'), root = document.documentElement;
+  full.hidden = !root.requestFullscreen;                    // iPhones have no full screen for web pages
+  full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {});
+  document.querySelector('#sound').onclick = (e) => { e.currentTarget.textContent = sfx.toggle() ? '🔇' : '🔊'; };
+  addEventListener('keydown', (e) => {
+    if (e.code === 'KeyF' && !full.hidden) full.click();
+    if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { if (!document.querySelector('#top').hidden) sfx.whoosh(); }
+  });
+  addEventListener('click', (e) => {
+    const b = e.target.closest?.('button');
+    if (!b || b.closest('#quiz, #pad')) return;             // the quiz and walking pad have their own feel
+    if (b.matches('#next, #back, [data-start]')) sfx.whoosh(); else sfx.click();
+  });
+  // Cross-dissolve: freeze the last frame on top and let it melt into the new place, zooming with the journey.
+  const ghost = document.createElement('canvas');
+  ghost.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
+  canvas.after(ghost);
+  nav.events.dissolve = (zoom) => {
+    renderer.render(scene, camera);
+    ghost.width = canvas.width; ghost.height = canvas.height;
+    ghost.getContext('2d').drawImage(canvas, 0, 0);
+    ghost.style.filter = getComputedStyle(canvas).filter;
+    ghost.style.transition = 'none'; ghost.style.opacity = 1; ghost.style.transform = 'none'; void ghost.offsetWidth;
+    ghost.style.transition = 'opacity 1.4s ease-in-out, transform 1.4s cubic-bezier(.45,0,.25,1)';
+    ghost.style.opacity = 0; ghost.style.transform = `scale(${zoom})`;
+  };
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -80,7 +109,7 @@ try {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     time += dt;
-    tickHolograms(time); beam.update(time); beam2.update(time); cake.update(time); abroad.update(time);
+    tickHolograms(time); beam.update(time); beam2.update(time); cake.update(time); abroad.update(time, camera);
     story.update(dt); nav.update(dt);
     renderer.render(scene, camera);
   });
