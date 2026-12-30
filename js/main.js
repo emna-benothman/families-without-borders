@@ -8,6 +8,7 @@ import { createStory } from './story.js';
 import { sfx } from './sfx.js';
 import { openRemote } from './remote.js';
 import { addScenes } from './scenes.js';
+import { addExplodedDevice } from './explode.js';
 import { SHOTS, buildAirport, festoons } from './prologue.js';
 import { buildAbroad } from './abroad.js';
 
@@ -39,6 +40,7 @@ try {
   const exhibits = placeModels(scene, models, house.slots, house.clickables);
   const abroad = await buildAbroad(scene, exhibits.placed, models, renderer);
   house.interlude = abroad.shots;
+  const exploded = addExplodedDevice(scene, exhibits.placed);
   const nav = createNav(camera, canvas, scene, house);
 
   // holograms, beams and the birthday cake
@@ -114,10 +116,10 @@ try {
     const dt = Math.min(clock.getDelta(), 0.05);
     time += dt;
     tickHolograms(time); beam.update(time); beam2.update(time); cake.update(time); abroad.update(time, camera);
-    story.update(dt); nav.update(dt);
+    story.update(dt); nav.update(dt); exploded.update(dt, camera);
     renderer.render(scene, camera);
   });
-  window.expo = { nav, camera, renderer, scene, exhibits, story };      // for testing from the console
+  window.expo = { nav, camera, renderer, scene, exhibits, story, exploded };      // for testing from the console
 } catch (err) {
   console.error(err);
   label.textContent = 'The exhibition could not start. Please use a browser with WebGL 2 enabled.';
