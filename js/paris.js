@@ -24,31 +24,87 @@ export function skylineTexture() {
   });
 }
 
-// The tower: four curving legs, cross-bracing, three decks and a sparkle.
+// The tower to its real proportions: four lattice legs, the great arches, three decks and the antenna.
 function eiffel(height) {
   const g = new THREE.Group();
-  const gold = new THREE.MeshBasicMaterial({ color: '#ffc46a', toneMapped: false });
-  const half = (u) => height * (0.23 * Math.pow(1 - u, 2.4) + 0.012);
-  const corner = (u, i) => new THREE.Vector3((i === 1 || i === 2 ? 1 : -1) * half(u), u * height, (i > 1 ? 1 : -1) * half(u));
-  const braces = [];
-  for (let i = 0; i < 4; i++) {
-    const curve = new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, k) => corner(k / 23, i)));
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, height * 0.008, 6), gold));
-    for (let k = 0; k < 22; k++) {
-      const u = k / 24, n = (k + 1) / 24, j = (i + 1) % 4;
-      if (u > 0.04 && u < 0.16) continue;                       // the open arches at the foot
-      braces.push(corner(u, i), corner(n, j), corner(u, j), corner(n, i), corner(n, i), corner(n, j));
+  const lit = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+  const iron = lit('#d98f3e'), bright = lit('#ffd48a'), shade = lit('#7a4a2c');
+  const V = (x, y, z) => new THREE.Vector3(x * height, y * height, z * height);
+  // [height, half width to the outer edge, width of one leg], as fractions of the total height
+  const PROFILE = [[0, 0.193, 0.08], [0.085, 0.147, 0.062], [0.176, 0.108, 0.048], [0.27, 0.08, 0.037], [0.355, 0.062, 0.031],
+    [0.46, 0.045, 0.045], [0.6, 0.031, 0.031], [0.72, 0.023, 0.023], [0.852, 0.017, 0.017]];
+  const at = (u, n) => {
+    const k = Math.max(1, PROFILE.findIndex((p) => p[0] >= u)), [a, b] = [PROFILE[k - 1], PROFILE[k]];
+    return THREE.MathUtils.lerp(a[n], b[n], (u - a[0]) / (b[0] - a[0]));
+  };
+  const lines = [], dim = [];
+  const tube = (points, radius, mat) => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), points.length * 3, radius * height, 5), mat));
+  const levels = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => from + (to - from) * i / n);
+  // one square lattice column: its corners at each level, braced on all four faces
+  function lattice(corners, us, radius) {
+    for (let c = 0; c < 4; c++) tube(us.map((u) => corners(u)[c]), radius, iron);
+    for (let i = 0; i < us.length - 1; i++) {
+      const low = corners(us[i]), high = corners(us[i + 1]), mid = corners((us[i] + us[i + 1]) / 2);
+      for (let c = 0; c < 4; c++) {
+        const d = (c + 1) % 4;
+        lines.push(low[c], high[d], low[d], high[c], high[c], high[d]);
+        dim.push(mid[c], mid[d]);
+      }
     }
-    const a = corner(0, i), b = corner(0, (i + 1) % 4), top = corner(0.15, i).add(corner(0.15, (i + 1) % 4)).multiplyScalar(0.5);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, top.setY(height * 0.22), b), 24, height * 0.005, 6), gold));
   }
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(braces), new THREE.LineBasicMaterial({ color: '#e59a45', toneMapped: false })));
-  for (const u of [0.18, 0.37, 0.88]) { const d = new THREE.Mesh(new THREE.BoxGeometry(half(u) * 2.3, height * 0.014, half(u) * 2.3), gold); d.position.y = u * height; g.add(d); }
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(height * 0.003, height * 0.008, height * 0.12, 8), gold); mast.position.y = height * 1.05; g.add(mast);
-  const spots = Array.from({ length: 90 }, (_, i) => corner((i * 0.618) % 1, i % 4));
-  const sparkle = new THREE.Points(new THREE.BufferGeometry().setFromPoints(spots), new THREE.PointsMaterial({ color: '#ffffff', size: 0.045, transparent: true, toneMapped: false }));
+  // below the second deck the four legs stand apart
+  for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+    const leg = (u) => {
+      const o = at(u, 1), n = o - at(u, 2);
+      return [V(sx * o, u, sz * o), V(sx * n, u, sz * o), V(sx * n, u, sz * n), V(sx * o, u, sz * n)];
+    };
+    lattice(leg, levels(0, 0.176, 7), 0.0042);
+    lattice(leg, levels(0.176, 0.355, 7), 0.0034);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.095 * height, 0.016 * height, 0.095 * height), shade);
+    foot.position.copy(V(sx * 0.153, 0.004, sz * 0.153)); g.add(foot);
+  }
+  // above it they are one tapering shaft
+  lattice((u) => { const o = at(u, 1); return [V(o, u, o), V(-o, u, o), V(-o, u, -o), V(o, u, -o)]; },
+    [0.355, 0.4, 0.445, 0.49, 0.533, 0.575, 0.615, 0.652, 0.687, 0.72, 0.751, 0.78, 0.806, 0.83, 0.852], 0.0028);
+  // the arches under the first deck, with the little struts that hang it all together
+  for (let side = 0; side < 4; side++) {
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), side * Math.PI / 2);
+    const face = (x, y, z) => V(x, y, z).applyQuaternion(turn);
+    const arch = (lift) => levels(0, Math.PI, 20).map((a) => face(-Math.cos(a) * 0.108, 0.035 + Math.sin(a) * (0.1 + lift), 0.14 - Math.sin(a) * 0.028));
+    const inner = arch(0), outer = arch(0.018);
+    tube(inner, 0.003, bright); tube(outer, 0.0022, iron);
+    for (let i = 1; i < 20; i++) lines.push(inner[i], outer[i], outer[i], face(-Math.cos(i * Math.PI / 20) * 0.108, 0.17, 0.112));
+  }
+  // decks: a slab, a lit rim, and a railing
+  for (const [u, half, thick] of [[0.176, 0.125, 0.02], [0.355, 0.072, 0.016], [0.852, 0.027, 0.014]]) {
+    const deck = (h, w, y, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * 2 * height, h * height, w * 2 * height), mat); m.position.y = y * height; g.add(m); };
+    deck(thick, half, u, shade); deck(0.005, half * 1.04, u + thick / 2, bright); deck(0.003, half * 1.02, u - thick / 2, iron);
+    for (let c = 0; c < 4; c++) {
+      const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c * Math.PI / 2);
+      const p = (x, y) => V(x, y, half).applyQuaternion(turn);
+      for (const x of levels(-half, half, 14)) lines.push(p(x, u + thick / 2), p(x, u + thick / 2 + 0.012));
+      lines.push(p(-half, u + thick / 2 + 0.012), p(half, u + thick / 2 + 0.012));
+    }
+  }
+  // the top: cabin, lantern, dome and antenna
+  const top = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y * height; g.add(m); };
+  top(new THREE.BoxGeometry(0.036 * height, 0.028 * height, 0.036 * height), iron, 0.875);
+  top(new THREE.CylinderGeometry(0.012 * height, 0.015 * height, 0.022 * height, 12), bright, 0.9);
+  top(new THREE.SphereGeometry(0.012 * height, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), iron, 0.911);
+  top(new THREE.CylinderGeometry(0.002 * height, 0.005 * height, 0.085 * height, 8), iron, 0.962);
+  for (const y of [0.945, 0.975]) top(new THREE.BoxGeometry(0.018 * height, 0.004 * height, 0.004 * height), bright, y);
+  top(new THREE.SphereGeometry(0.005 * height, 8, 6), bright, 1.008);
+
+  const net = (points, color, opacity) => g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity, toneMapped: false })));
+  net(lines, '#f0a84c', 0.95); net(dim, '#b8702f', 0.7);
+  const spots = Array.from({ length: 120 }, (_, i) => {
+    const u = (i * 0.618) % 0.85, o = at(u, 1);
+    return V((i % 2 ? 1 : -1) * o, u, (i % 4 < 2 ? 1 : -1) * o);
+  });
+  const sparkle = new THREE.Points(new THREE.BufferGeometry().setFromPoints(spots), new THREE.PointsMaterial({ color: '#ffffff', size: 0.035, transparent: true, toneMapped: false }));
   g.add(sparkle);
-  return { group: g, update: (t) => { sparkle.geometry.setDrawRange(Math.floor(t * 14) % 60, 30); } };
+  return { group: g, update: (t) => { sparkle.geometry.setDrawRange(Math.floor(t * 14) % 80, 36); } };
 }
 
 export function decorate(parent, P) {
