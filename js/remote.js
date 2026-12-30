@@ -1,5 +1,7 @@
-// Screen side of the phone remote: show a QR code, then press Next / Back when the phone says so.
+// Screen side of the phone remote: show a QR code, then do what the phone's buttons say.
 // PeerJS introduces the two devices; after that only the button presses travel between them.
+import { openQuiz } from './quiz.js';
+
 const $ = (s) => document.querySelector(s);
 let dialog, peer, phone;
 
@@ -30,14 +32,13 @@ export async function openRemote() {
     });
     peer.on('connection', (c) => {
       phone = c;
-      c.on('open', () => { status.textContent = 'Phone connected ✓'; dialog.close(); report(); });
-      c.on('data', (cmd) => {
-        if (cmd !== 'next' && cmd !== 'back') return;
-        if (document.querySelector('#quiz[open]')) return;
-        if (!$('#loading').hidden) { if (!$('#enter').hidden) $('[data-start=tour]').click(); }
-        else $(`#${cmd}`).click();
-        report();
+      let sent = '', watch;
+      c.on('open', () => {
+        status.textContent = 'Phone connected ✓'; dialog.close();
+        watch = setInterval(() => { const now = JSON.stringify(state()); if (now !== sent) { sent = now; c.send(state()); } }, 300);
       });
+      c.on('close', () => clearInterval(watch));
+      c.on('data', run);
     });
     peer.on('disconnected', () => peer.reconnect());
     peer.on('error', () => { status.textContent = 'Could not connect. Check the internet and try again.'; peer.destroy(); });
@@ -46,7 +47,33 @@ export async function openRemote() {
   }
 }
 
-// Tell the phone where the tour is.
-function report() {
-  setTimeout(() => phone?.open && phone.send($('#loading').hidden ? $('#station-name').textContent : 'Press Next to start'), 80);
+// A button was pressed on the phone.
+function run(cmd) {
+  const quiz = $('#quiz[open]');
+  if (cmd === 'quiz') return openQuiz();
+  if (quiz) {
+    if (cmd === 'close') quiz.close();
+    else if (cmd === 'onward') quiz.querySelector('.q-next:not([hidden])')?.click();
+    else if (/^[0-3]$/.test(cmd)) quiz.querySelectorAll('.q-tile')[cmd]?.click();
+    return;
+  }
+  if (cmd !== 'next' && cmd !== 'back') return;
+  if (!$('#loading').hidden) { if (!$('#enter').hidden) $('[data-start=tour]').click(); }
+  else $(`#${cmd}`).click();
+}
+
+// What the phone should show: the tour position, or the quiz as it is on the screen.
+function state() {
+  const quiz = $('#quiz[open]');
+  if (!quiz) return { where: $('#loading').hidden ? $('#station-name').textContent : 'Press Next to start' };
+  const next = quiz.querySelector('.q-next:not([hidden])');
+  return {
+    quiz: {
+      title: quiz.querySelector('h2')?.textContent ?? '',
+      note: quiz.querySelector('.q-note')?.textContent ?? '',
+      score: quiz.querySelector('.q-score')?.textContent ?? '',
+      options: [...quiz.querySelectorAll('.q-tile')].map((t) => ({ label: t.lastChild.textContent, off: t.disabled, dim: t.classList.contains('dim') })),
+      next: next?.textContent ?? '',
+    },
+  };
 }
