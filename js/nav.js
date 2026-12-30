@@ -138,7 +138,7 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
   function setMode(m) {
     mode = m; keys.clear(); move = null;
     if (m === 'free' && inShot) {
-      inShot = false; cut++; document.body.classList.remove('memory', 'cinema', 'fading');
+      inShot = false; glide = null; autoNext = false; document.body.classList.remove('memory', 'cinema', 'fading');
       camera.position.copy(eyeOf(0)); camera.quaternion.copy(facing(eyeOf(0), lookOf(0))); index = 0; events.leave(); events.arrive({ station: 0 });
     }
     if (m === 'tour') goto(stops.findIndex((s) => !s.shot && s.station === roomAt(camera.position)));

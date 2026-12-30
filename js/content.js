@@ -4,7 +4,7 @@ export const PANELS = {
   'Living far from home': 'Many young Tunisians leave to study or work abroad. Their families stay behind. Birthdays, shared meals and everyday moments go on without them.',
   'A personal testimony': '“We can see someone’s face on a screen, hear their voice and tell them about our day. But when the call ends, they’re still far away.”',
   'Together again': 'This is our idea for 2050: a virtual family home, where people in different countries can talk, celebrate and do things together.',
-  'How it works': 'One small device sits on the table. It scans your movements and records your voice, sends them securely, and shows you in your relative’s home as a life-size hologram.',
+  'How it works': 'One small device sits on the table. It scans your movements and records your voice, sends them live and encrypted, and shows you in your relative’s home as a life-size hologram. Nothing is saved unless you agree.',
   "Grandma's table": 'Couscous day. From France, she cooks along with Grandma, asks how much harissa to add, and tells her about her week.',
   Benefits: 'Relatives abroad can share daily life: a dinner, a birthday, or homework with a child. It can reduce loneliness and make family bonds stronger.',
   Risks: 'The system collects voices, images and private moments. People could depend too much on virtual visits. It needs fast internet, may be expensive, and cannot give a real hug.',
@@ -27,5 +27,5 @@ export const ARRIVAL = [
   [0, 'Chapter 2 · The empty chair', 'Now the evening begins. Everyone takes their place around the table.', 'absent'],
   [8, 'Private family space', 'The system checks who is joining, so only invited family members can enter.', 'verify'],
   [13, 'Identity confirmed ✓', 'Watch her empty chair.', 'arrive'],
-  [19, 'Together, from far away', 'She appears in her own seat. She cannot touch them, but tonight they can sing together.', 'here'],
+  [17.5, 'Together, from far away', 'She appears in her own seat. She cannot touch them, but tonight they can sing together.', 'here'],
 ];

@@ -1,8 +1,8 @@
 # Families Without Borders, 2050
 
-Interactive 3D exhibition built with Three.js. **Status: Stage 3 (story, panels, hologram and quiz). Stage 4 testing is still to do.**
+Interactive 3D exhibition built with Three.js: a guided story from a birthday dinner in Tunisia to a granddaughter's flat in Paris, ending with a quiz.
 
-Before publishing, set `KAHOOT_LINK` in `js/content.js` and replace `[SOURCE]` and `[FIGURE + SOURCE]`.
+Live: https://emna-benothman.github.io/families-without-borders/
 
 ## Run locally
 
@@ -16,17 +16,15 @@ Then open http://localhost:8050. Opening `index.html` directly from disk will no
 ## Controls
 
 - **Guided Tour:** Next / Back buttons or the left and right arrow keys.
-- **Free Exploration:** click to look with the mouse (or drag), WASD or arrows to walk, Esc to free the mouse. Click an object to read about it.
-
-## Publish on GitHub Pages
-
-Push the contents of this folder to a repository, then choose Settings → Pages → Deploy from a branch.
-All paths are relative, so it also works from a sub-path. Not yet tested on Pages.
+- **Free Exploration:** click to look (or drag), WASD or arrows to walk, Esc to free the mouse.
+- **Buttons:** sound, full screen (or F), and 📱 to scan a QR code and use a phone as the remote.
 
 ## Layout
 
-- `js/house.js` — architecture, station viewpoints, model positions, couscous dish
-- `js/decor.js`, `js/materials.js` — furnishings and painted surfaces
-- `js/models.js` — loads the GLB files and seats the family
-- `js/nav.js` — Guided Tour and Free Exploration
-- `models/` — your GLB files
+- `js/content.js`: the story text
+- `js/house.js`, `decor.js`, `materials.js`: the Tunisian home
+- `js/abroad.js`, `paris.js`, `rig.js`: the globe flight and the Paris apartment
+- `js/prologue.js`: opening shots and the airport
+- `js/nav.js`: tour and free exploration
+- `js/quiz.js`, `remote.js` + `remote.html`, `sfx.js`: quiz, phone remote, sounds
+- `models/`, `assets/earth/`: 3D models and Earth data (NASA Blue Marble, Natural Earth)

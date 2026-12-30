@@ -2,14 +2,14 @@
 import { sfx } from './sfx.js';
 
 const STEPS = [
-  { tag: 'Dilemma 1 · Today, in 2026', q: 'You are a student in Montreal. Your grandmother in Tunisia is celebrating her birthday tonight, but you have an important exam. What do you do?', options: [
+  { tag: 'Dilemma 1 · Today, in 2026', q: 'Now imagine it is you. You are a student in Montreal. Your grandmother in Tunisia is celebrating her birthday tonight, but you have an important exam. What do you do?', options: [
     ['Fly home and miss the exam', 'The ticket is too expensive, and missing the exam means repeating the whole course.'],
     ['Join by video call', 'Dinner is at 8 pm in Tunis, which is 2 pm in Montreal. You are in your exam, so you miss it.'],
     ['Send a gift and visit later', 'The gift arrives, but she asks, “When will I see you?” You don’t know.']] },
-  { tag: 'Dilemma 2 · Imagine it is 2050', q: 'Same birthday, same exam. But now your family has a virtual home with holograms. What do you do?', options: [
+  { tag: 'Dilemma 2 · Imagine it is 2050', q: 'Same birthday, same 2 pm exam. But now your family has a virtual home with holograms. What do you do?', options: [
     ['Leave a 3D message for the cake', 'Your hologram message appears as she cuts the cake. She smiles and saves it.'],
-    ['Join as a hologram for 10 minutes', 'You sing with everyone at the table, then leave for your exam.'],
-    ['Ask to move dinner after your exam', 'The family waits for you, and you spend the whole evening together.']] },
+    ['Join for the cake after your exam', 'It is late in Tunis, but they waited with the cake. You appear in your chair and sing.'],
+    ['Ask to start dinner an hour earlier', 'Dinner moves to 7 pm, 1 pm for you. You sit with everyone, then go to your exam.']] },
   { tag: 'Question 1 of 4', q: 'In our 2050 idea, what scans a person so they can appear as a hologram?', answer: 0, why: 'One small device on the table does it.', options: [['The device on the table'], ['Cameras in every corner'], ['Only their phone'], ['A flying drone']] },
   { tag: 'Question 2 of 4', q: 'It is winter. Dinner starts at 8 pm in Tunis. What time is it in Montreal?', answer: 1, why: 'Montreal is six hours behind Tunis in winter.', options: [['8 pm'], ['2 pm'], ['5 pm'], ['Midnight']] },
   { tag: 'Question 3 of 4', q: 'Which of these can a hologram NOT do?', answer: 2, why: 'A hologram cannot touch anyone.', options: [['Talk with the family'], ['Laugh at a joke'], ['Hug Grandma'], ['Sit at the table']] },
@@ -55,7 +55,7 @@ function ask() {
     if (left > 0) { if (left <= 5) sfx.tick(); return; }
     clearInterval(timer);
     if (s.answer !== undefined) reveal(-1);                 // dilemmas wait: there is no wrong choice
-    else clock.firstChild.textContent = '✋';
+    else { clock.firstChild.textContent = '✋'; note.textContent = 'Time’s up! Pick the one you would choose.'; }
   }, 1000);
 }
 
