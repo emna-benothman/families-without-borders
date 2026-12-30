@@ -97,7 +97,7 @@
     const mine = speaker === role || cover;
     $('#say').hidden = !line; $('#say').className = mine ? 'mine' : '';
     $('#say').replaceChildren(Object.assign(document.createElement('small'), { textContent: cover ? `${TEAM[speaker]} has no phone: show them this, or read it` : mine ? '🎤 Your turn, read this' : `${TEAM[speaker]} is speaking` }), line);
-    $('#later').textContent = later ? `${later.in === 1 ? 'You are next' : 'Your next part'}: “${later.line}”` : 'No more lines for you.';
+    $('#later').textContent = later ? `${later.label}${later.line ? `: “${later.line}”` : '.'}` : '';
     if (mine && !spoke) navigator.vibrate?.([120, 60, 120]);
     spoke = mine;
   }

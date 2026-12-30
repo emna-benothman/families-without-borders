@@ -263,7 +263,7 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
       if (glide.t === 1) glide = null;
     } else if (stops[stop].peek && autoNext) {                  // look at the scene, then on to its card
       shotTime += dt;
-      if (shotTime > 5) goto(stop + 1);
+      if (shotTime > 7) goto(stop + 1);
     } else if (inShot && !reduced) {                               // slow push-in, or a scripted flight
       const shot = stops[stop].shot;
       shotTime += dt;

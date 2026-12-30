@@ -100,23 +100,32 @@ function scene() {
   if ($('#thanks[open]')) return 'thanks';
   if (!$('#loading').hidden || !nav) return '';
   const s = nav.current();
-  return s.shot?.title ?? s.peek?.title ?? s.card?.title ?? (s.table ? 'table' : `station ${s.station}`);
+  return s.shot?.title ?? (s.peek && `scene: ${s.peek.title}`) ?? s.card?.title ?? (s.table ? 'table' : `station ${s.station}`);
 }
 
 // What one phone should show: who is speaking, its own next line, and the screen's controls.
 function state(role) {
   const at = SCRIPT.findIndex(([key]) => key === scene());
-  const speaker = at < 0 ? -1 : SCRIPT[at][1];
-  // Emna's phone also gets the lines of anyone who is not connected
-  const owns = (who) => who === role || (role === 0 && !connected(who));
-  const mine = SCRIPT.slice(at + 1).find((line) => owns(line[1]));
-  return {
-    role, speaker,
-    cover: speaker > 0 && role === 0 && !connected(speaker),
-    line: at < 0 ? '' : SCRIPT[at][2],
-    later: mine ? { in: SCRIPT.indexOf(mine) - at, line: mine[2] } : null,
-    ...controls(),
-  };
+  let speaker = at < 0 ? -1 : SCRIPT[at][1], line = at < 0 ? '' : SCRIPT[at][2], next = SCRIPT[at + 1];
+  // in the quiz every press of Next has its own prompt, and the readers take turns
+  const quiz = $('#quiz[open]');
+  if (quiz) {
+    speaker = (5 + quiz.querySelectorAll('.q-progress .done').length) % TEAM.length;
+    const title = quiz.querySelector('h2')?.textContent ?? '', note = quiz.querySelector('.q-note')?.textContent ?? '';
+    line = quiz.querySelector('.q-score') ? `We scored ${quiz.querySelector('.q-score').textContent}. ${note}` : note || `${title} Raise your hand!`;
+    next = null;
+  }
+  // "You are next" only when the very next screen is really yours
+  let later = null;
+  if (at >= 0 && next) {
+    const [, who, words] = next;
+    const own = SCRIPT.slice(at + 1).find((l) => l[1] === role);
+    if (who === role) later = { label: 'You are next', line: words };
+    else if (role === 0 && !connected(who)) later = { label: `Next is ${TEAM[who]} (no phone)`, line: words };
+    else if (own) later = { label: `Next is ${TEAM[who]}. Your part comes later`, line: own[2] };
+    else later = { label: `Next is ${TEAM[who]}`, line: '' };
+  }
+  return { role, speaker, line, later, cover: speaker > 0 && role === 0 && !connected(speaker), ...controls() };
 }
 
 function controls() {
