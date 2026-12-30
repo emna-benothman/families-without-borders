@@ -13,7 +13,7 @@ export const STATIONS = [
   { name: 'The Entrance: Families Apart',     c: [0, 0],  eye: [-2.9, 1.3],   look: [1.2, -1.2] },
   { name: 'The Family Room: Together Again',  c: [8, 0],  eye: [0.12, 2.35],  look: [0, -0.8], lookY: 0.9 },
   { name: 'How It Works',                     c: [16, 0], eye: [-2.4, 1.6],   look: [0.8, -1.0] },
-  { name: "Grandma's Couscous",               c: [16, 8], eye: [-2.7, -2.0],  look: [1.0, 0.5] },
+  { name: "Grandma's Kitchen",               c: [16, 8], eye: [-2.7, -2.0],  look: [1.0, 0.5] },
   { name: 'Benefits, Risks & Limitations',    c: [8, 8],  eye: [3.4, 0],      look: [-1.0, 0] },
   { name: 'Interactive Quiz',                 c: [0, 8],  eye: [2.4, -1.6],   look: [-1.6, 0.8] },
 ];
@@ -182,7 +182,7 @@ export function buildHouse(scene) {
     });
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
   }
-  const sign = (i, x, z, rotY) => add(textPlane(2.4, 0.55, [`0${i + 1}`, STATIONS[i].name], { bg: '#8c3b2a', fg: '#fbf6ec', edge: '#e3b23c' }), 0, 0, 0, onWall(x, 3.05, z, rotY));
+  const sign = (i, x, z, rotY) => add(textPlane(2.4, 0.55, [`0${i > 3 ? i : i + 1}`, STATIONS[i].name], { bg: '#8c3b2a', fg: '#fbf6ec', edge: '#e3b23c' }), 0, 0, 0, onWall(x, 3.05, z, rotY));
   function panel(title, x, z, rotY, w = 1.3, h = 0.95) {
     w = Math.max(w, 1.75); h = Math.max(h, 1.3);
     const g = onWall(x, 1.76, z, rotY);
@@ -261,7 +261,7 @@ export function buildHouse(scene) {
     lathe([[0, 0], [0.17, 0], [0.29, 0.06], [0.31, 0.075], [0.285, 0.075], [0.16, 0.02], [0, 0.02]], clay, 0, 0);
     const heap = mesh(new THREE.SphereGeometry(0.24, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), grain, 0, 0.035, 0);
     heap.scale.y = 0.45;
-    heap.userData.info = { title: "Grandma's couscous", text: 'Semolina steamed over the stew, then shared from one large dish.' };
+    heap.userData.info = { title: "Grandma's cooking", text: 'Made at home, then shared from one big dish.' };
     clickables.push(heap);
     const top = (r) => 0.035 + 0.108 * Math.sqrt(Math.max(0, 1 - (r / 0.24) ** 2));
     const veg = (g, color, count, r0, r1) => {
@@ -287,7 +287,7 @@ export function buildHouse(scene) {
   // 01 — entrance
   sign(0, -0.3, -4 + inset, 0);
   panel('Living far from home', -1.85, -4 + inset, 0);
-  panel('A personal testimony', 4 - inset, -2.55, -H);
+  panel('A personal story', 4 - inset, -2.55, -H);
   slot('suitcase', 'The suitcase', 'Packed for a new life abroad. Behind every departure, a family stays home.', 1.7, 0, -2.6, { w: 0.34, d: 0.25, rot: 0.5 });
   rug(-0.6, 0, 2.2, 3.4, H);
   jar(-3.3, -3.3); jar(3.3, 3.3, 0.8);
@@ -324,13 +324,12 @@ export function buildHouse(scene) {
 
 
   // 04 — couscous
-  sign(3, 20 - inset, 8, -H);
   rug(16, 8.4, 3.6, 3.6, H);
   diningSet(16, 8.4, false);
   couscous(16, 0.75, 8.4);
   slot('daughter', 'Cooking along from abroad', 'Her hologram joins an ordinary meal, not only the big celebrations.', 14.75, 0, 9.45, { rot: 2.2, holo: true });
   slot('holographic_projector', 'Holographic projector', 'It draws the visiting relative in light. Fictional technology, set in 2050.', 15.68, 0.75, 8.73, { scale: 0.6 });
-  slot('grand_mere', 'The grandmother', 'Her couscous recipe is what everyone asks about, even from far away.', 17.5, 0, 10.0, { w: 0.6, d: 0.45, rot: -2.4 });
+  slot('grand_mere', 'The grandmother', 'Everyone asks about her cooking, even from far away.', 17.5, 0, 10.0, { w: 0.6, d: 0.45, rot: -2.4 });
   window_(14.4, 12 - inset, Math.PI); window_(17.6, 12 - inset, Math.PI);
   panel("Grandma's table", 20 - inset, 8, -H, 1.6, 1.1);
   [6.6, 9.4].forEach((z) => plate(20 - inset, 2.4, z, -H));

@@ -12,7 +12,7 @@ export const SHOTS = [
   { eye: v(8.3, 1.85, 1.5), to: v(8.15, 1.65, 1.05), look: v(7.75, 0.85, -0.75),
     title: 'One empty chair', text: 'She still pours one glass too many, for the granddaughter who moved to France.' },
   { eye: v(8.3, 1.65, -26.9), to: v(8.2, 1.55, -27.7), look: v(8, 1.05, -31.2), memory: true,
-    title: 'A memory · The airport', text: 'The day she left: one suitcase, a boarding call, and a family trying to smile.' },
+    title: 'A memory · The airport', text: 'The day she left: one bag, one plane, and a family trying to smile.' },
 ];
 
 // Call before the family is seated: it copies the standing models.

@@ -8,6 +8,7 @@ const DOORS = [[4, 0], [12, 0], [16, 4], [12, 8], [4, 8]];     // DOORS[i] joins
 const $ = (s) => document.querySelector(s);
 
 export function createNav(camera, canvas, scene, { colliders, cards, shots = [], interlude = [] }) {
+  const KITCHEN = 3;                                   // not part of the guided tour
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keys = new Set();
   let mode = 'tour', index = 0, move = null, yaw = 0, pitch = 0, drag = null;
@@ -18,9 +19,9 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
   const facing = (from, to) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(from, to, camera.up));
   const smooth = (x) => { x = THREE.MathUtils.clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   // The tour is one list of stops: each station's overview, then each of its wall cards in turn.
-  const stops = [...shots.map((shot) => ({ station: 0, shot })), ...STATIONS.flatMap((_, station) => [...interlude.filter((shot) => shot.station === station).map((shot) => ({ station, shot })), { station }, ...cards.filter((c) => c.station === station).flatMap((card) => (card.title === 'Together again'
+  const stops = [...shots.map((shot) => ({ station: 0, shot })), ...STATIONS.flatMap((_, station) => (station === KITCHEN ? [] : [...interlude.filter((shot) => shot.station === station).map((shot) => ({ station, shot })), { station }, ...cards.filter((c) => c.station === station).flatMap((card) => (card.title === 'Together again'
     ? [{ station, card }, { station, table: true }]      // then back to the table, to see her sitting with them
-    : [{ station, card }]))])];
+    : [{ station, card }]))]))];
   let stop = 0, inShot = false, shotTime = 0, glide = null, autoNext = false;
   // Where to stand so the card fills the screen, whatever its shape.
   function view({ station, card, shot, table }) {
@@ -141,7 +142,7 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
       inShot = false; glide = null; autoNext = false; document.body.classList.remove('memory', 'cinema', 'fading');
       camera.position.copy(eyeOf(0)); camera.quaternion.copy(facing(eyeOf(0), lookOf(0))); index = 0; events.leave(); events.arrive({ station: 0 });
     }
-    if (m === 'tour') goto(stops.findIndex((s) => !s.shot && s.station === roomAt(camera.position)));
+    if (m === 'tour') { const room = roomAt(camera.position); goto(stops.findIndex((s) => !s.shot && s.station === (room === KITCHEN ? KITCHEN + 1 : room))); }
     else {
       document.activeElement?.blur();
       const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
@@ -160,12 +161,12 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
     $('#pad').hidden = !(free && matchMedia('(pointer: coarse)').matches);
     $('#mode').textContent = free ? 'Guided Tour' : 'Free Exploration';
     const here = stops.filter((s) => s.station === index && s.card), at = here.indexOf(stops[stop]);
-    $('#station-count').textContent = `Station ${index + 1} of ${STATIONS.length}${!free && at >= 0 ? ` · Card ${at + 1} of ${here.length}` : ''}`;
+    $('#station-count').textContent = `Station ${index > KITCHEN ? index : index + 1} of ${STATIONS.length - 1}${!free && at >= 0 ? ` · Card ${at + 1} of ${here.length}` : ''}`;
     $('#station-name').textContent = STATIONS[index].name;
     const ch = stops[stop].shot;
     if (!free && ch?.chapter) { $('#station-count').textContent = ch.chapter; $('#station-name').textContent = ch.place; }
     else if (!free && ch) { $('#station-count').textContent = `Prologue · ${stop + 1} of ${shots.length}`; $('#station-name').textContent = 'Before the story begins'; }
-    $('#dots').replaceChildren(...STATIONS.map((_, i) => Object.assign(document.createElement('li'), { className: i <= index ? 'done' : '' })));
+    $('#dots').replaceChildren(...[...STATIONS.keys()].filter((i) => i !== KITCHEN).map((i) => Object.assign(document.createElement('li'), { className: i <= index ? 'done' : '' })));
     $('#back').disabled = stop === 0;
     $('#next').disabled = stop === stops.length - 1;
   }
