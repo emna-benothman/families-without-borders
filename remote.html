@@ -62,7 +62,7 @@
   <button id="close">Close quiz</button>
 </div>
 <script type="module">
-  import { Peer } from 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
+  import { Peer } from './js/relay.js';
   const TEAM = ['Emna', 'Farah', 'Yassine', 'Aziz', 'Nourhene', 'Siwar'];
   const $ = (s) => document.querySelector(s), id = location.hash.slice(1), store = `fwb-${id}`;
   let spoke = false;

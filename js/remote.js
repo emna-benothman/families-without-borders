@@ -40,13 +40,13 @@ export async function openRemote() {
   const status = $('#remote-status');
   try {
     const [{ Peer }, { default: qrcode }] = await Promise.all([
-      import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm'),
+      import('./relay.js'),
       import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'),
     ]);
     const id = `fwb2050-${crypto.getRandomValues(new Uint32Array(2)).join('-')}`;
     peer = new Peer(id);
     peer.on('open', () => {
-      const url = new URL('remote.html', location.href); url.hash = id;
+      const url = new URL('remote.html', location.href); url.hash = peer.id;
       const qr = qrcode(0, 'M'); qr.addData(url.href); qr.make();
       $('#remote-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
       $('#remote-qr').dataset.url = url.href;

@@ -10,7 +10,7 @@ A 3D exhibition you walk through in the browser: from a grandmother's birthday i
 
 ![Three.js](https://img.shields.io/badge/Three.js-0.170-000000?logo=threedotjs&logoColor=white)
 ![Blender](https://img.shields.io/badge/Models-Blender-E87D0D?logo=blender&logoColor=white)
-![WebRTC](https://img.shields.io/badge/Phone_remote-WebRTC-333333?logo=webrtc&logoColor=white)
+![MQTT](https://img.shields.io/badge/Phone_remote-MQTT-333333?logo=mqtt&logoColor=white)
 ![No build step](https://img.shields.io/badge/Build_step-none-2f8f6b)
 
 <img src="docs/reunion.png" width="860" alt="The family at the birthday table with the granddaughter as a hologram">
@@ -69,7 +69,7 @@ Open <http://localhost:8050>. Opening `index.html` straight from disk will not w
 | Quiz and phones | `js/quiz.js`, `remote.js`, `remote.html`, `sfx.js` |
 | 3D models and source files | `models/`, `source/` |
 
-Built with Three.js, Blender, PeerJS, Web Audio and GitHub Pages. Earth imagery from NASA Blue Marble; borders from Natural Earth.
+Built with Three.js, Blender, an MQTT relay, Web Audio and GitHub Pages. Earth imagery from NASA Blue Marble; borders from Natural Earth.
 
 ## Team
 
