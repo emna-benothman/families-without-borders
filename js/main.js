@@ -55,7 +55,7 @@ try {
   nav.events.arrive = (s) => (s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
   nav.events.leave = story.leave;
 
-  document.querySelector('#phone').onclick = openRemote;
+  document.querySelector('#phone').onclick = document.querySelector('#phone-start').onclick = openRemote;
   // full screen and sound
   const full = document.querySelector('#full'), root = document.documentElement;
   full.hidden = !root.requestFullscreen;                    // iPhones have no full screen for web pages

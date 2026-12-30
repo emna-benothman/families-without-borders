@@ -86,7 +86,8 @@ function finish() {
   frame(stars, el('small', '', 'Your score'), el('div', 'q-score', `${score} / ${QUESTIONS}`),
     el('h2', '', score === QUESTIONS ? 'Perfect!' : score > 1 ? 'Well done!' : 'Take another tour!'),
     el('p', 'q-note', 'Technology can bring you closer. It doesn’t replace going home.'),
-    button('q-next', () => { step = score = 0; ask(); }, 'Play again'));
+    button('q-next', () => dialog.close(), 'Finish →'),
+    button('q-again', () => { step = score = 0; ask(); }, 'Play again'));
 }
 
 export function openQuiz() {
