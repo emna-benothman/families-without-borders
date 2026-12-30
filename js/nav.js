@@ -18,14 +18,25 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
   const lookOf = (i) => new THREE.Vector3(STATIONS[i].c[0] + STATIONS[i].look[0], STATIONS[i].lookY ?? 1.25, STATIONS[i].c[1] + STATIONS[i].look[1]);
   const facing = (from, to) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(from, to, camera.up));
   const smooth = (x) => { x = THREE.MathUtils.clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  // Before a card, the tour stops a moment on the family scene that acts it out: [eye, look].
+  const PEEKS = {
+    'Living far from home': [[-0.7, 1.6, 0.1], [-2.8, 0.95, -1.4]], 'A personal story': [[1.3, 1.8, 0.4], [3.2, 0.95, -1.5]],
+    'How it works': [[18.3, 1.6, -0.5], [18.3, 0.9, -2.5]], Benefits: [[5.9, 1.7, 8], [5.8, 0.85, 5.9]],
+    Risks: [[6, 1.7, 8], [6.05, 1, 10.3]], 'Our answers': [[9.7, 1.6, 8.3], [9.8, 1, 10.3]], 'Take the quiz': [[0.7, 1.8, 7.4], [-1.3, 0.95, 9.6]],
+  };
+  const withPeek = (station, card) => {
+    const p = PEEKS[card.title];
+    return [...(p ? [{ station, peek: { title: card.title, eye: new THREE.Vector3(...p[0]), look: new THREE.Vector3(...p[1]) } }] : []), { station, card }];
+  };
   // The tour is one list of stops: each station's overview, then each of its wall cards in turn.
   const stops = [...shots.map((shot) => ({ station: 0, shot })), ...STATIONS.flatMap((_, station) => (station === KITCHEN ? [] : [...interlude.filter((shot) => shot.station === station).map((shot) => ({ station, shot })), { station }, ...cards.filter((c) => c.station === station).flatMap((card) => (card.title === 'Together again'
     ? [{ station, card }, { station, table: true }]      // then back to the table, to see her sitting with them
-    : [{ station, card }]))]))];
+    : withPeek(station, card)))]))];
   let stop = 0, inShot = false, shotTime = 0, glide = null, autoNext = false;
   // Where to stand so the card fills the screen, whatever its shape.
-  function view({ station, card, shot, table }) {
+  function view({ station, card, shot, table, peek }) {
     if (shot) return shot;
+    if (peek) return peek;
     if (table) return { eye: new THREE.Vector3(STATIONS[station].c[0], 1.8, 2.15), look: new THREE.Vector3(STATIONS[station].c[0], 0.95, -0.8) };
     if (!card) return { eye: eyeOf(station), look: lookOf(station) };
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -90,7 +101,7 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
     const shot = stops[stop].shot, wasShot = inShot;
     const mood = () => { document.body.classList.toggle('memory', !!shot?.memory); document.body.classList.toggle('cinema', !!shot); };
     inShot = !!shot; shotTime = 0; glide = null;
-    autoNext = !!shot?.auto && stop > prev && !reduced;            // Back never gets pushed forward again
+    autoNext = !!(shot?.auto || stops[stop].peek) && stop > prev && !reduced;            // Back never gets pushed forward again
     if (shot || wasShot) {                                         // one flowing move, or a soft dissolve between places
       const near = !instant && !reduced && camera.position.distanceTo(eye) < 8 && from === roomAt(eye);
       if (!near && !instant) events.dissolve(reduced ? 1 : shot?.zoom ?? 1.06);
@@ -250,6 +261,9 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
       const k = smooth(glide.t);
       camera.position.lerpVectors(glide.p, glide.eye, k); camera.quaternion.slerpQuaternions(glide.q, glide.q1, k);
       if (glide.t === 1) glide = null;
+    } else if (stops[stop].peek && autoNext) {                  // look at the scene, then on to its card
+      shotTime += dt;
+      if (shotTime > 5) goto(stop + 1);
     } else if (inShot && !reduced) {                               // slow push-in, or a scripted flight
       const shot = stops[stop].shot;
       shotTime += dt;
@@ -266,5 +280,5 @@ export function createNav(camera, canvas, scene, { colliders, cards, shots = [],
 
   camera.position.copy(eyeOf(0));
   camera.quaternion.copy(facing(eyeOf(0), lookOf(0)));
-  return { update, goto, setMode, colliders, events, stops, start: (m) => { if (m === 'tour') { mode = m; goto(0, true); } else { setMode(m); events.arrive({ station: 0 }); } } };
+  return { update, goto, setMode, colliders, events, stops, current: () => stops[stop], start: (m) => { if (m === 'tour') { mode = m; goto(0, true); } else { setMode(m); events.arrive({ station: 0 }); } } };
 }

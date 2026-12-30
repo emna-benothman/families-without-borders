@@ -1,5 +1,6 @@
 // Architecture only. Exhibit objects are temporary placeholders until Stage 2 loads the GLB files.
 import { pictureTexture } from './pictures.js';
+import { ICONS } from './icons.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex as tex, createMaterials, rand } from './materials.js';
@@ -175,9 +176,9 @@ export function buildHouse(scene) {
       const lh = Hh / (lines.length + 1);
       lines.forEach((l, i) => {
         let size = Math.min(lh * (i ? 0.55 : 0.7), 90);
-        g.font = `${size}px Georgia, serif`;
+        g.font = `${size}px "Cormorant Garamond", Georgia, serif`;
         const wide = g.measureText(l).width;
-        if (wide > W - 60) g.font = `${size * (W - 60) / wide}px Georgia, serif`;
+        if (wide > W - 60) g.font = `${size * (W - 60) / wide}px "Cormorant Garamond", Georgia, serif`;
         g.fillText(l, W / 2, lh * (i + 1));
       });
     });
@@ -208,16 +209,23 @@ export function buildHouse(scene) {
       g.strokeStyle = '#a94f2d'; g.lineWidth = 14; g.strokeRect(7, 7, W - 14, H - 14);
       g.textAlign = 'center'; g.textBaseline = 'top';
       let top = 34, body = PANELS[title];
+      if (ICONS[title]) {                                   // a round badge with the card's icon
+        g.fillStyle = '#a94f2d'; g.beginPath(); g.arc(W / 2, 74, 50, 0, Math.PI * 2); g.fill();
+        g.save(); g.translate(W / 2 - 34, 40); g.scale(68 / 24, 68 / 24);
+        g.strokeStyle = '#ffe2a6'; g.lineWidth = 1.7; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(ICONS[title]));
+        g.restore();
+        top = 140;
+      }
       if (title === '1.815 million abroad') {
-        g.fillStyle = '#a4431f'; g.font = `bold ${W * 0.135}px Georgia, serif`; g.fillText('1.815 million', W / 2, top);
+        g.fillStyle = '#a4431f'; g.font = `bold ${W * 0.135}px "Cormorant Garamond", Georgia, serif`; g.fillText('1.815 million', W / 2, top);
         top += W * 0.17;
       } else {
-        g.fillStyle = '#9b4a28'; g.font = 'bold 52px Georgia, serif'; g.fillText(title, W / 2, top, W - 70);
+        g.fillStyle = '#9b4a28'; g.font = 'bold 52px "Cormorant Garamond", Georgia, serif'; g.fillText(title, W / 2, top, W - 70);
         top += 84;
       }
       g.fillStyle = '#25303f';
       for (let size = 46; size > 20; size -= 2) {
-        g.font = `${size}px Georgia, serif`;
+        g.font = title === 'A personal story' ? `italic 500 ${size + 6}px "Cormorant Garamond", Georgia, serif` : `${size - 4}px "Space Grotesk", system-ui, sans-serif`;
         const lines = [''];
         for (const word of body.split(' ')) {
           const tryLine = `${lines[lines.length - 1]} ${word}`.trim();
@@ -342,8 +350,8 @@ export function buildHouse(scene) {
 
   // 05 — benefits, risks and limitations
   sign(4, 8, 4 + inset, 0);
-  ['Risks', 'Our answers'].forEach((n, i) => panel(n, 6.6 + i * 2.8, 12 - inset, Math.PI, 1.5, 1.1));
   panel('Benefits', 8, 4 + inset, 0, 1.6, 1.1);
+  ['Risks', 'Our answers'].forEach((n, i) => panel(n, 6.6 + i * 2.8, 12 - inset, Math.PI, 1.5, 1.1));
   rug(8, 8, 2.2, 4.4, H);
 
   // 06 — quiz

@@ -6,7 +6,8 @@ import { loadModels, placeModels } from './models.js';
 import { makeBeam, makeCake, makeHologram, tickHolograms } from './holo.js';
 import { createStory } from './story.js';
 import { sfx } from './sfx.js';
-import { openRemote } from './remote.js';
+import { openRemote, follow } from './remote.js';
+import { ICONS } from './icons.js';
 import { addScenes } from './scenes.js';
 import { addExplodedDevice } from './explode.js';
 import { SHOTS, buildAirport, festoons } from './prologue.js';
@@ -30,6 +31,8 @@ try {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.3;
   await progress(25, 'Building six rooms…');
+  // the wall cards are drawn once, so wait for their fonts (but never for long)
+  await Promise.race([Promise.all(['600 40px "Cormorant Garamond"', 'italic 500 40px "Cormorant Garamond"', '40px "Space Grotesk"', '700 40px "Space Grotesk"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
   const house = buildHouse(scene);
   await progress(35, 'Bringing the family home…');
   const models = await loadModels((f) => { bar.style.width = `${35 + f * 40}%`; });
@@ -53,9 +56,16 @@ try {
   const glow = new THREE.PointLight('#5fc4ff', 0, 3, 2); glow.position.set(8, 1.15, -0.6); scene.add(glow);
   const cake = makeCake(scene, 7.62, 0.75, 0.14);
   cake.object.traverse((o) => { o.userData.info = { title: 'Birthday cake', text: 'Grandma’s birthday: the evening this whole story is about.' }; });
+  // the icon and title that appear while the camera rests on a scene
+  const badge = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'peek', hidden: true }));
+  const peekBadge = (title) => {
+    badge.hidden = !title;
+    if (title) badge.innerHTML = `<svg viewBox="0 0 24 24"><path pathLength="1" d="${ICONS[title]}"/></svg><span>${title}</span>`;
+  };
   const story = createStory({ reveal, beam, glow, renderer });
-  nav.events.arrive = (s) => (s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
-  nav.events.leave = story.leave;
+  nav.events.arrive = (s) => (peekBadge(s.peek?.title), s.peek ? null : s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
+  nav.events.leave = () => { peekBadge(); story.leave(); };
+  follow(nav);
 
   document.querySelector('#phone').onclick = document.querySelector('#phone-start').onclick = openRemote;
   // full screen and sound
