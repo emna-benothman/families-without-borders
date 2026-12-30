@@ -176,9 +176,9 @@ export function buildHouse(scene) {
       const lh = Hh / (lines.length + 1);
       lines.forEach((l, i) => {
         let size = Math.min(lh * (i ? 0.55 : 0.7), 90);
-        g.font = `${size}px "Cormorant Garamond", Georgia, serif`;
+        g.font = `${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
         const wide = g.measureText(l).width;
-        if (wide > W - 60) g.font = `${size * (W - 60) / wide}px "Cormorant Garamond", Georgia, serif`;
+        if (wide > W - 60) g.font = `${size * (W - 60) / wide}px "Plus Jakarta Sans", system-ui, sans-serif`;
         g.fillText(l, W / 2, lh * (i + 1));
       });
     });
@@ -217,15 +217,15 @@ export function buildHouse(scene) {
         top = 140;
       }
       if (title === '1.815 million abroad') {
-        g.fillStyle = '#a4431f'; g.font = `bold ${W * 0.135}px "Cormorant Garamond", Georgia, serif`; g.fillText('1.815 million', W / 2, top);
+        g.fillStyle = '#a4431f'; g.font = `bold ${W * 0.135}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillText('1.815 million', W / 2, top);
         top += W * 0.17;
       } else {
-        g.fillStyle = '#9b4a28'; g.font = 'bold 52px "Cormorant Garamond", Georgia, serif'; g.fillText(title, W / 2, top, W - 70);
+        g.fillStyle = '#9b4a28'; g.font = 'bold 52px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText(title, W / 2, top, W - 70);
         top += 84;
       }
       g.fillStyle = '#25303f';
       for (let size = 46; size > 20; size -= 2) {
-        g.font = title === 'A personal story' ? `italic 500 ${size + 6}px "Cormorant Garamond", Georgia, serif` : `${size - 4}px "Space Grotesk", system-ui, sans-serif`;
+        g.font = title === 'A personal story' ? `italic 500 ${size + 6}px "Plus Jakarta Sans", system-ui, sans-serif` : `${size - 4}px "Plus Jakarta Sans", system-ui, sans-serif`;
         const lines = [''];
         for (const word of body.split(' ')) {
           const tryLine = `${lines[lines.length - 1]} ${word}`.trim();

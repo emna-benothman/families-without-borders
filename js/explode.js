@@ -68,8 +68,8 @@ export function addExplodedDevice(scene, placed) {
       c.fillStyle = '#06182bee'; c.beginPath(); c.roundRect(3, 3, 506, 138, 22); c.fill();
       c.strokeStyle = '#6fdcff'; c.lineWidth = 4; c.stroke();
       c.textAlign = 'center';
-      c.fillStyle = '#8fe6ff'; c.font = '700 52px "Space Grotesk", system-ui, sans-serif'; c.fillText(name, 256, 66);
-      c.fillStyle = '#eaf7ff'; c.font = '36px "Space Grotesk", system-ui, sans-serif'; c.fillText(what, 256, 118);
+      c.fillStyle = '#8fe6ff'; c.font = '700 52px "Plus Jakarta Sans", system-ui, sans-serif'; c.fillText(name, 256, 66);
+      c.fillStyle = '#eaf7ff'; c.font = '36px "Plus Jakarta Sans", system-ui, sans-serif'; c.fillText(what, 256, 118);
     }), 0.86, 0.242);
     label.position.set(side * 0.91, 0.02, 0);
     const line = part(g, new THREE.BoxGeometry(0.11, 0.008, 0.008), glow('#6fdcff'), side * 0.43, 0.02, 0);
@@ -84,7 +84,7 @@ export function addExplodedDevice(scene, placed) {
     for (let x = 40; x < 1024; x += 48) { c.beginPath(); c.moveTo(x, 90); c.lineTo(x, 680); c.stroke(); }
     for (let y = 120; y < 690; y += 48) { c.beginPath(); c.moveTo(20, y); c.lineTo(1004, y); c.stroke(); }
     c.strokeStyle = '#6fdcff'; c.lineWidth = 6; c.beginPath(); c.roundRect(4, 4, 1016, 692, 34); c.stroke();
-    c.fillStyle = '#8fe6ff'; c.textAlign = 'center'; c.font = '700 44px "Space Grotesk", system-ui, sans-serif';
+    c.fillStyle = '#8fe6ff'; c.textAlign = 'center'; c.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
     c.fillText('INSIDE THE DEVICE', 512, 62);
   }), 2.7, 1.85);
   screen.position.set(0, 0.73, -0.55); screen.renderOrder = -1;

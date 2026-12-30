@@ -6,6 +6,7 @@ import { loadModels, placeModels } from './models.js';
 import { makeBeam, makeCake, makeHologram, tickHolograms } from './holo.js';
 import { createStory } from './story.js';
 import { sfx } from './sfx.js';
+import { addEffects } from './effects.js';
 import { openRemote, follow } from './remote.js';
 import { ICONS } from './icons.js';
 import { addScenes } from './scenes.js';
@@ -32,7 +33,7 @@ try {
   scene.environmentIntensity = 0.3;
   await progress(25, 'Building six rooms…');
   // the wall cards are drawn once, so wait for their fonts (but never for long)
-  await Promise.race([Promise.all(['600 40px "Cormorant Garamond"', 'italic 500 40px "Cormorant Garamond"', '40px "Space Grotesk"', '700 40px "Space Grotesk"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
+  await Promise.race([Promise.all(['600 40px "Plus Jakarta Sans"', 'italic 500 40px "Plus Jakarta Sans"', '40px "Plus Jakarta Sans"', '700 40px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
   const house = buildHouse(scene);
   await progress(35, 'Bringing the family home…');
   const models = await loadModels((f) => { bar.style.width = `${35 + f * 40}%`; });
@@ -63,7 +64,8 @@ try {
     if (title) badge.innerHTML = `<svg viewBox="0 0 24 24"><path pathLength="1" d="${ICONS[title]}"/></svg><span>${title}</span>`;
   };
   const story = createStory({ reveal, beam, glow, renderer });
-  nav.events.arrive = (s) => (peekBadge(s.peek?.title), s.peek ? null : s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
+  const effects = addEffects(scene, glow);
+  nav.events.arrive = (s) => (effects.chapter(s.shot || s.card || s.peek || s.table ? -1 : s.station), peekBadge(s.peek?.title), s.peek ? null : s.table ? story.table() : s.shot ? story.shot(s.shot) : s.card ? story.read(s.card.title) : story.enter(s.station));
   nav.events.leave = () => { peekBadge(); story.leave(); };
   follow(nav);
 
@@ -126,7 +128,7 @@ try {
     const dt = Math.min(clock.getDelta(), 0.05);
     time += dt;
     tickHolograms(time); beam.update(time); beam2.update(time); cake.update(time); abroad.update(time, camera);
-    story.update(dt); nav.update(dt); exploded.update(dt, camera);
+    story.update(dt); nav.update(dt); exploded.update(dt, camera); effects.update(dt);
     renderer.render(scene, camera);
   });
   window.expo = { nav, camera, renderer, scene, exhibits, story, exploded };      // for testing from the console

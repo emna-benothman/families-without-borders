@@ -90,7 +90,7 @@ function draw(c, title) {
     default: {                                           // the quiz
       sky('#6b2a4a', '#e0884a');
       for (const [x, y, color] of [[90, 120, '#e0425a'], [420, 150, '#2f6fdb'], [100, 540, '#d99a12'], [418, 520, '#23925a'], [256, 80, '#fff1c2']]) dot(x, y, 26, color);
-      fill('#fff6e6'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 380px "Cormorant Garamond", Georgia, serif'; c.fillText('?', 256, 340);
+      fill('#fff6e6'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 380px "Plus Jakarta Sans", system-ui, sans-serif'; c.fillText('?', 256, 340);
     }
   }
 }
