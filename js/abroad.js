@@ -181,18 +181,18 @@ export async function buildAbroad(scene, placed, models, renderer) {
   const table0 = v(HOME.x, 0.95, 0);
 
   const shots = [
-    shot({ place: 'Leaving Tunisia', girl: true, auto: true, seconds: 3.5, title: 'Far from home', text: 'Let’s visit the granddaughter. Where is she tonight?',
+    shot({ place: 'Leaving Tunisia', girl: true, auto: true, seconds: 3.5, title: 'Far from home', text: 'Let’s follow her. Where is she tonight?',
       eye: v(8, 1.7, 2.4), look: table0, frame: (k) => ({ eye: v(8, 1.7, 2.4).lerp(v(8, 3.45, 3.5), smooth(k)), look: table0 }) }),
-    trip(false, { place: 'Tunisia → France', title: 'Tunisia → France', text: 'She lives in Paris, across the Mediterranean Sea.' }),
+    trip(false, { place: 'Tunisia → France', title: 'Tunisia → France', text: 'She lives in Paris now, across the Mediterranean Sea from her family.' }),
     shot({ place: 'Her apartment, Paris', zoom: 1.9, ...move(at(-0.3, 2.3, 3.9), at(-0.2, 1.85, 3.0), at(0.15, 1.2, -1)),
-      title: 'One dinner, two homes', text: 'In Paris, she sits in a real chair. Her family appears around her as holograms, each in their own seat.' }),
+      title: 'One dinner, two homes', text: 'In 2050 she does not have to miss it. Here in Paris, she is real and her family appears around her in light.' }),
     shot({ place: 'How it works · 1 of 4', enter: show(true, false), ...move(at(1.2, 1.6, 0.9), at(0.9, 1.4, 0.45), at(0, 0.95, -0.55)),
       title: '1 · Scan', text: 'The device on the table reads her shape and movements.' }),
     shot({ place: 'How it works · 2 of 4', enter: show(false, false), ...closeUp(spots.mic),
       title: '2 · Listen', text: 'Microphones pick up her voice clearly.' }),
     shot({ place: 'How it works · 3 of 4', enter: show(false, true), ...move(at(-2.2, 2.0, 1.6), at(-1.6, 1.9, 1.1), at(0.6, 1.3, -1.1)),
-      title: '3 · Send', text: 'Her image and voice are encrypted and sent over the internet to Tunisia.' }),
-    trip(true, { place: 'How it works · 4 of 4', title: '4 · Appear', text: 'Back in Tunisia, she is about to appear in her chair.' }),
+      title: '3 · Send', text: 'Her image and voice are encrypted and sent live to Tunisia.' }),
+    trip(true, { place: 'How it works · 4 of 4', title: '4 · Appear', text: 'At home, it is the other way round: her family is real, and she arrives in light.' }),
   ];
 
   const size = new THREE.Vector2();

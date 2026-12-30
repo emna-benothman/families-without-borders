@@ -14,18 +14,18 @@ export const PANELS = {
 
 // Short narration shown when the visitor arrives at each station.
 export const CHAPTERS = [
-  { tag: 'Chapter 1 · Distance', text: 'This suitcase is where the distance began. Look around: her story is not the only one like it.' },
+  { tag: 'Chapter 1 · Distance', text: 'Her departure is one story among many. Many Tunisian families live this distance, as loved ones leave to study, work or build a life abroad.' },
   null,   // station 2 has its own arrival scene, below
-  { tag: 'Chapter 3 · Technology', text: 'How can someone far away take a seat at the table? Here is the idea behind it.' },
-  { tag: 'Chapter 4 · Everyday life', text: 'A few days later, an ordinary afternoon in Grandma’s kitchen.' },
+  { tag: 'Chapter 3 · Technology', text: 'You have seen it happen. Here is the idea behind it.' },
+  { tag: 'Chapter 4 · Everyday life', text: 'It is not only for birthdays. A few days later, an ordinary afternoon in Grandma’s kitchen.' },
   { tag: 'Chapter 5 · Limits', text: 'Before bringing this into our homes, let’s look at both sides.' },
   { tag: 'Your turn', text: 'You have seen how it could work. Now decide what you would do.' },
 ];
 
 // Station 2: [seconds after arriving, tag, text, stage of the hologram]
 export const ARRIVAL = [
-  [0, 'Chapter 2 · The empty chair', 'Now the evening begins. Everyone takes their place around the table.', 'absent'],
-  [8, 'Private family space', 'The system checks who is joining, so only invited family members can enter.', 'verify'],
-  [13, 'Identity confirmed ✓', 'Watch her empty chair.', 'arrive'],
-  [17.5, 'Together, from far away', 'She appears in her own seat. She cannot touch them, but tonight they can sing together.', 'here'],
+  [0, 'Chapter 2 · The empty chair', 'Back in Tunisia, the family is waiting. One chair is still empty.', 'absent'],
+  [6, 'Private family space', 'The system checks who is joining, so only invited family members can connect.', 'verify'],
+  [12, 'Identity confirmed ✓', 'The connection is open. Watch the empty chair.', 'arrive'],
+  [16.5, 'Together, from far away', 'She is here. They cannot touch, but they can see her, hear her and celebrate together.', 'here'],
 ];
