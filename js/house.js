@@ -1,4 +1,5 @@
 // Architecture only. Exhibit objects are temporary placeholders until Stage 2 loads the GLB files.
+import { pictureTexture } from './pictures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex as tex, createMaterials, rand } from './materials.js';
@@ -190,6 +191,10 @@ export function buildHouse(scene) {
     const p = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: panelArt(title, w, h), toneMapped: false })), 0, 0, 0.025, g);
     p.userData.info = { title, text: PANELS[title] };
     if (title === 'Take the quiz') p.userData.action = 'quiz';
+    // a framed illustration on whichever side of the card has clear wall
+    const side = ['Living far from home', 'Our answers'].includes(title) ? -1 : 1, x2 = side * (w / 2 + 0.5);
+    box(0.74, 0.94, 0.04, wood, x2, 0, 0, g);
+    add(new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.85), new THREE.MeshBasicMaterial({ map: pictureTexture(title), toneMapped: false })), x2, 0, 0.025, g);
     clickables.push(p);
     const normal = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
     const station = STATIONS.findIndex((s) => Math.abs(x - s.c[0]) < ROOM / 2 && Math.abs(z - s.c[1]) < ROOM / 2);

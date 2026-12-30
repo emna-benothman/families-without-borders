@@ -10,13 +10,11 @@ const STEPS = [
     ['Leave a 3D message for the cake', 'Your hologram message appears as she cuts the cake. She smiles and saves it.'],
     ['Join for the cake after your exam', 'It is late in Tunis, but they waited with the cake. You appear in your chair and sing.'],
     ['Ask to start dinner an hour earlier', 'Dinner moves to 7 pm, which is 1 pm for you. You sit with everyone, then go to your exam.']] },
-  { tag: 'Question 1 of 4', q: 'She now joins every dinner as a hologram, so she stops planning trips home. What went wrong?', answer: 2, why: 'It should support real visits, not replace them.',
+  { tag: 'Question 1 of 3', q: 'She now joins every dinner as a hologram, so she stops planning trips home. What went wrong?', answer: 2, why: 'It should support real visits, not replace them.',
     options: [['The hologram is not clear enough'], ['She joins too late at night'], ['The tool took the place of real visits'], ['The family talks too much']] },
-  { tag: 'Question 2 of 4', q: 'A cousin wants to record the birthday and post it online. When is that okay?', answer: 0, why: 'A family moment belongs to everyone in it.',
+  { tag: 'Question 2 of 3', q: 'A cousin wants to record the birthday and post it online. When is that okay?', answer: 0, why: 'A family moment belongs to everyone in it.',
     options: [['Only if everyone there says yes'], ['If Grandma says yes, as it is her house'], ['Always, it is a happy moment'], ['If only the hologram is in the video']] },
-  { tag: 'Question 3 of 4', q: 'It is summer. Montreal moves its clocks one hour ahead, but Tunis does not. Dinner at 8 pm in Tunis is at what time in Montreal?', answer: 3, why: 'In summer the gap is five hours, not six.',
-    options: [['1 pm'], ['2 pm'], ['4 pm'], ['3 pm']] },
-  { tag: 'Question 4 of 4', q: 'Why should there also be a cheap phone version?', answer: 1, why: 'Otherwise only some families could stay close this way.',
+  { tag: 'Question 3 of 3', q: 'Why should there also be a cheap phone version?', answer: 1, why: 'Otherwise only some families could stay close this way.',
     options: [['So the hologram looks sharper'], ['So it is not only for families with money'], ['So people can record without asking'], ['So nobody needs the internet']] },
 ];
 const QUESTIONS = STEPS.filter((s) => s.answer !== undefined).length;
