@@ -50,6 +50,7 @@ export async function openRemote() {
 // A button was pressed on the phone.
 function run(cmd) {
   const quiz = $('#quiz[open]');
+  $('#thanks[open]')?.close();                  // any button on the phone leaves the thank-you screen
   if (cmd === 'quiz') return openQuiz();
   if (quiz) {
     if (cmd === 'close') quiz.close();
@@ -65,7 +66,7 @@ function run(cmd) {
 // What the phone should show: the tour position, or the quiz as it is on the screen.
 function state() {
   const quiz = $('#quiz[open]');
-  if (!quiz) return { where: $('#loading').hidden ? $('#station-name').textContent : 'Press Next to start' };
+  if (!quiz) return { where: $('#thanks[open]') ? 'Thank you!' : $('#loading').hidden ? $('#station-name').textContent : 'Press Next to start' };
   const next = quiz.querySelector('.q-next:not([hidden])');
   return {
     quiz: {

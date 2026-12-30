@@ -113,6 +113,14 @@ body.cinema::before, body.cinema::after { height: 7vh; }
 #quiz .q-tile.c3:hover, #quiz .q-tile.c3:focus-visible, #quiz .q-tile.c3:disabled { background: #23925a; }
 #quiz .q-body h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.4; }
 #quiz { outline: none; }
+#thanks { margin: auto; width: min(560px, calc(100vw - 1.5rem)); max-height: 94vh; overflow: auto; padding: 2rem 1.5rem; border: 1px solid #f0c35a66; border-radius: 26px; background: linear-gradient(160deg, #3a1c22, #24141a); color: #fbf6ec; text-align: center; font-family: system-ui, sans-serif; }
+#thanks[open] { animation: q-in .45s cubic-bezier(.2,.9,.3,1.2); }
+#thanks::backdrop { background: #120709cc; backdrop-filter: blur(10px); }
+#thanks h2 { margin: 0; font: 700 2.6rem Georgia, serif; color: #f0c35a; }
+#thanks ul { list-style: none; margin: 1.2rem 0 1.6rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; font-size: 1.15rem; font-weight: 600; }
+#thanks li { padding: .6rem; border-radius: 12px; background: #ffffff14; }
+#thanks .q-next { border: 0; border-radius: 999px; padding: .8rem 1.6rem; background: #f3c65f; color: #2a151c; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #thanks[open] { animation: none; } }
 
 #top .tools #phone { width: 2.6rem; height: 2.6rem; padding: 0; line-height: 1; pointer-events: auto; }
 #remote { margin: auto; width: min(360px, calc(100vw - 2rem)); padding: 1.4rem; text-align: center; border: 2px solid #e3b23c; border-radius: 20px; background: #24141a; color: #fbf6ec; }

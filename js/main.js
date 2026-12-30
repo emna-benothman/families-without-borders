@@ -7,6 +7,7 @@ import { makeBeam, makeCake, makeHologram, tickHolograms } from './holo.js';
 import { createStory } from './story.js';
 import { sfx } from './sfx.js';
 import { openRemote } from './remote.js';
+import { addScenes } from './scenes.js';
 import { SHOTS, buildAirport, festoons } from './prologue.js';
 import { buildAbroad } from './abroad.js';
 
@@ -33,6 +34,7 @@ try {
   const models = await loadModels((f) => { bar.style.width = `${35 + f * 40}%`; });
   buildAirport(scene, models);
   festoons(scene);
+  addScenes(scene, models, house.colliders, renderer);
   house.shots = SHOTS;
   const exhibits = placeModels(scene, models, house.slots, house.clickables);
   const abroad = await buildAbroad(scene, exhibits.placed, models, renderer);

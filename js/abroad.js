@@ -158,6 +158,11 @@ export async function buildAbroad(scene, placed, models, renderer) {
     const real = p === girl || (p.slot.file === 'chair' && near(p)) || p.slot.file === 'holographic_projector';
     if (!real) makeHologram(copy);
   }
+  // the device is real, so it needs something real to stand on inside the holographic table
+  const steel = new THREE.MeshStandardMaterial({ color: '#2a2e38', roughness: 0.3, metalness: 0.75 });
+  for (const [top, bottom, h, y] of [[0.23, 0.23, 0.03, 0.732], [0.04, 0.04, 0.7, 0.37], [0.2, 0.22, 0.03, 0.015]]) {
+    mesh(flat, new THREE.CylinderGeometry(top, bottom, h, 32), steel, P.x, P.y + y, P.z - 0.3);
+  }
   const cake = makeCake(flat, P.x - 0.38, P.y + 0.75, P.z + 0.14);
   makeHologram(cake.object);
   const spots = addRig(flat, P, 3.3, 2.85);
@@ -187,7 +192,7 @@ export async function buildAbroad(scene, placed, models, renderer) {
     shot({ place: 'Her apartment, Paris', zoom: 1.9, ...move(at(-0.3, 2.3, 3.9), at(-0.2, 1.85, 3.0), at(0.15, 1.2, -1)),
       title: 'One dinner, two homes', text: 'In 2050 she does not have to miss it. In Paris, she is real, and her family is around her in light.' }),
     shot({ place: 'How it works · 1 of 4', enter: show(true, false), ...move(at(1.2, 1.6, 0.9), at(0.9, 1.4, 0.45), at(0, 0.95, -0.55)),
-      title: '1 · Scan', text: 'The device on the table sees how she moves.' }),
+      title: '1 · Scan', text: 'The small device sees how she moves.' }),
     shot({ place: 'How it works · 2 of 4', enter: show(false, false), ...closeUp(spots.mic),
       title: '2 · Listen', text: 'Microphones hear her voice clearly.' }),
     shot({ place: 'How it works · 3 of 4', enter: show(false, true), ...move(at(-2.2, 2.0, 1.6), at(-1.6, 1.9, 1.1), at(0.6, 1.3, -1.1)),

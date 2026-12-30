@@ -24,7 +24,22 @@ const SHAPES = ['▲', '◆', '●', '■'], SECONDS = 25;
 
 const el = (tag, className, ...children) => { const e = document.createElement(tag); e.className = className; e.append(...children); return e; };
 const button = (className, onclick, ...children) => Object.assign(el('button', className, ...children), { type: 'button', onclick });
-let dialog, step = 0, score = 0, timer = 0;
+let dialog, thanks, step = 0, score = 0, timer = 0;
+
+const TEAM = ['Emna Ben Othman', 'Farah Smaoui', 'Yassine Khelil', 'Aziz Harrath', 'Nourhene Khaloui', 'Siwar Lammouchi'];
+
+// Shown when the visitor leaves the quiz.
+function thankYou() {
+  if (!thanks) {
+    thanks = Object.assign(el('dialog', ''), { id: 'thanks' });
+    const names = el('ul', '', ...TEAM.map((name) => el('li', '', name)));
+    thanks.append(el('h2', '', 'Thank you!'), el('p', '', 'Thank you for visiting Families Without Borders, 2050.'), names,
+      button('q-next', () => thanks.close(), 'Back to the exhibition'));
+    thanks.addEventListener('keydown', (e) => e.stopPropagation());
+    document.body.append(thanks);
+  }
+  thanks.showModal();
+}
 
 function frame(...body) {
   const bar = el('div', 'q-progress', ...STEPS.map((_, i) => el('i', i < step ? 'done' : i === step ? 'now' : '')));
@@ -78,7 +93,7 @@ export function openQuiz() {
   if (!dialog) {
     dialog = Object.assign(el('dialog', ''), { id: 'quiz' });
     dialog.addEventListener('keydown', (e) => e.stopPropagation());       // arrows must not move the tour underneath
-    dialog.addEventListener('close', () => clearInterval(timer));
+    dialog.addEventListener('close', () => { clearInterval(timer); thankYou(); });
     document.body.append(dialog);
   }
   if (dialog.open) return;

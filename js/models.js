@@ -40,7 +40,7 @@ function turn(bone, axis, degrees) {                 // rotate a bone about a wo
 }
 
 // Rigged characters: bend hips and knees, rest the hands above the lap.
-function seatRigged(object) {
+export function seatRigged(object) {
   const bone = (n) => object.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n));
   object.updateMatrixWorld(true);
   const hip = bone('thigh.L').getWorldPosition(new THREE.Vector3());
