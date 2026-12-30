@@ -31,6 +31,13 @@ export function addEffects(scene, glow) {
   // blue light winding up around her chair when she arrives
   const swirl = cloud(500, '#7fe3ff', 0.06);
 
+  // a ring of light that runs across the floor as she arrives
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 96),
+    new THREE.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(8, 0.03, -0.98); ring.visible = false; ring.raycast = () => {};
+  scene.add(ring);
+  let wave = 1;
+
   const card = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'chapter', hidden: true }));
   let timer = 0, t = 0, burst = 0, was = 0;
 
@@ -51,8 +58,11 @@ export function addEffects(scene, glow) {
       }
       m.needsUpdate = true;
       const power = Math.min(1, glow.intensity);
-      if (power > 0.05 && was <= 0.05) burst = 1;                  // the moment she starts to appear
+      if (power > 0.05 && was <= 0.05) { burst = 1; wave = 0; }    // the moment she starts to appear
       was = power; burst = Math.max(0, burst - dt / 3);
+      wave = Math.min(1, wave + dt / 2.2);
+      ring.visible = wave < 1 && power > 0.05;
+      ring.scale.setScalar(0.3 + wave * 4.2); ring.material.opacity = (1 - wave) * 0.9;
       swirl.visible = power > 0.05;
       if (!swirl.visible) return;
       swirl.material.opacity = power * (0.45 + burst * 0.55);

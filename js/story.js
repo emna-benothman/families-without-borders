@@ -21,7 +21,7 @@ export function createStory({ reveal, beam, glow, renderer }) {
   const show = (p) => {
     reveal.value = p >= 1 ? 3 : p <= 0 ? -1 : THREE.MathUtils.lerp(0, 1.45, p);
     beam.set(Math.min(1, p * 3));
-    glow.intensity = 2.2 * THREE.MathUtils.clamp(p * 2, 0, 1);
+    glow.intensity = 6 * THREE.MathUtils.clamp(p * 2, 0, 1);
   };
 
   function play() { elapsed = 0; step = -1; playing = true; arrived = false; show(0); }
@@ -70,9 +70,9 @@ export function createStory({ reveal, beam, glow, renderer }) {
       } else card(CHAPTERS[i].tag, CHAPTERS[i].text);
     },
     update(dt) {
-      // the lights go down while she arrives, so the hologram glows
+      // the lights go down while she arrives, and go almost out the moment she appears
       const dim = station === 1 && !(playing && step < 2);
-      renderer.toneMappingExposure = THREE.MathUtils.damp(renderer.toneMappingExposure, dim ? bright * 0.55 : bright, 1.6, dt);
+      renderer.toneMappingExposure = THREE.MathUtils.damp(renderer.toneMappingExposure, dim ? bright * (glow.intensity > 0 ? 0.24 : 0.55) : bright, glow.intensity > 0 ? 3 : 1.6, dt);
       if (!playing) return;
       elapsed += dt;
       let next = step;
