@@ -113,3 +113,8 @@ body.cinema::before, body.cinema::after { height: 7vh; }
 #quiz .q-tile.c3:hover, #quiz .q-tile.c3:focus-visible, #quiz .q-tile.c3:disabled { background: #23925a; }
 #quiz .q-body h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.4; }
 #quiz { outline: none; }
+
+#top .tools #phone { width: 2.6rem; height: 2.6rem; padding: 0; line-height: 1; pointer-events: auto; }
+#remote { margin: auto; width: min(360px, calc(100vw - 2rem)); padding: 1.4rem; text-align: center; border: 2px solid #e3b23c; border-radius: 20px; background: #24141a; color: #fbf6ec; }
+#remote::backdrop { background: #120709cc; backdrop-filter: blur(8px); }
+#remote-qr svg { display: block; width: 100%; height: auto; margin: 1rem 0; background: #fff; border-radius: 12px; }

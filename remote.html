@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Exhibition remote</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; height: 100dvh; background: linear-gradient(#170b14, #4a1f28); color: #fbf6ec; font: 18px system-ui, sans-serif; text-align: center; user-select: none; -webkit-user-select: none; }
+  #status { opacity: .75; font-size: .9rem; }
+  #where { font: 1.4rem Georgia, serif; min-height: 1.6em; }
+  button { border: 0; border-radius: 24px; font: 800 2rem system-ui, sans-serif; touch-action: manipulation; }
+  button:active { transform: scale(.97); filter: brightness(1.15); }
+  button:disabled { opacity: .35; }
+  #next { flex: 3; background: #f3c65f; color: #2a151c; }
+  #back { flex: 1; background: #ffffff1c; color: #fbf6ec; }
+</style>
+</head>
+<body>
+<p id="status">Connecting…</p>
+<p id="where"></p>
+<button id="next" disabled>Next →</button>
+<button id="back" disabled>← Back</button>
+<script type="module">
+  import { Peer } from 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
+  const $ = (s) => document.querySelector(s), id = location.hash.slice(1);
+  let peer, link, retry;
+  const ready = (on, text) => { $('#next').disabled = $('#back').disabled = !on; $('#status').textContent = text; };
+
+  function connect() {
+    clearTimeout(retry);
+    if (link?.open) return;
+    peer?.destroy();
+    peer = new Peer();
+    peer.on('open', () => {
+      link = peer.connect(id, { reliable: true });
+      link.on('open', () => { ready(true, 'Connected ✓'); navigator.wakeLock?.request('screen').catch(() => {}); });
+      link.on('data', (name) => { $('#where').textContent = name; });
+      link.on('close', lost);
+    });
+    peer.on('error', lost);
+  }
+  function lost() { ready(false, 'Reconnecting… keep the screen’s page open.'); clearTimeout(retry); retry = setTimeout(connect, 3000); }
+
+  for (const b of ['next', 'back']) $(`#${b}`).onclick = () => { if (link?.open) { link.send(b); navigator.vibrate?.(25); } };
+  // phones drop the connection when the screen locks, so join again on return
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
+  if (id.startsWith('fwb2050-')) connect(); else ready(false, 'Scan the QR code on the exhibition screen.');
+</script>
+</body>
+</html>
